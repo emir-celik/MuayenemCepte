@@ -11,6 +11,7 @@ SORULAR = [
         ("Randevu aldıktan sonra", [
             ("Randevumu değiştirebilir miyim?", "Evet, Hesabım sayfasından gününü ve saatini değiştirebilir veya iptal edebilirsiniz.", []),
             ("Randevuya geç kalırsam ne olur?", "Bunun için yayımlanmış resmî bir süre bulamadık.", ["15-20 dakika erken gidin.", "Gecikecekseniz istasyonu arayın."]),
+            ("Siteyi telefona nasıl eklerim?", "Tarayıcının menüsünden “Ana ekrana ekle” seçeneğine basın.", ["iPhone'da Safari'yi açın, Paylaş düğmesine basın, sonra “Ana Ekrana Ekle”yi seçin."]),
             ("Engelli araçlarına öncelik var mı?", "Evet, en fazla 7 gün içinde randevu önceliği tanınır.", ["Muayene ücreti yine alınır."])])]),
     ("belge", "Belgeler ve borç", "belge", [
         ("Belgeler", [
@@ -26,7 +27,8 @@ SORULAR = [
             ("Tekrar muayene için yeniden para öder miyim?", "1 ay içindeki ilk tekrar ücretsizdir.", ["1 ay geçerse veya ikinci kez kalırsanız ücreti yeniden ödersiniz."])]),
         ("Gecikme ve ceza", [
             ("Muayenem gecikti, ne kadar fazla öderim?", "Her ay için muayene ücretinin %5'i eklenir.", ["Bir gün bile geçse o ay tam sayılır."]),
-            ("Muayenesiz araç kullanmanın cezası nedir?", f"2026'da {para(CEZA_34A_2026)} olarak yayımlandı.", ["2027 tutarını doğrulayamadık, artması beklenir.", "Araç trafikten men edilebilir."])])]),
+            ("Muayenesiz araç kullanmanın cezası nedir?", f"2026'da {para(CEZA_34A_2026)} olarak yayımlandı.", ["2027 tutarını doğrulayamadık, artması beklenir.", "Ceza araç sahibine yazılır.", "Araç trafikten men edilir. Muayeneye götürmeniz için süreli izin verilir."]),
+            ("Aracım trafikten çekilmişti, gecikme öder miyim?", "Aracın çekme belgeli olduğu dönem için gecikme eklenmez.", ["Çekme belgesinin tarihlerini gösteren belgeyi yanınızda götürün.", "Çekme öncesi ve sonrasında geciken aylar yine sayılır."])])]),
     ("arac", "Araç ve kontrol", "kontrol", [
         ("Muayenede bakılanlar", [
             ("Nelere bakılıyor?", "Fren, direksiyon, far, lastik, süspansiyon ve şasi kontrol edilir.", ["Ruhsattaki bilgilerle araç karşılaştırılır.", "Aynı akstaki iki lastik aynı olmalı.", "Yaz veya kış lastiği kontrolü yapılmaz."]),
@@ -34,6 +36,8 @@ SORULAR = [
         ("Özel durumlar", [
             ("Cam filmi sorun olur mu?", "Cam filmi hafif kusurdur, tek başına muayeneden bırakmaz.", ["Trafik denetimindeki kurallar ayrıdır."]),
             ("Araçta değişiklik yaptırdım, ne gerekir?", "Teknik değişiklikte onaylı proje ve tadilat sonrası muayene gerekir.", ["Ardından notere gidip ruhsata işletirsiniz.", "Renk değiştiyse rengin yazdığı faturayı getirin."]),
+            ("Gezici istasyon nedir?", "Sabit istasyona uzak yerlere belli günlerde giden muayene aracıdır.", ["77 ilde hizmet verir ve yalnız randevuyla çalışır.", "Otomobil, traktör ve motosiklet için uygundur. Havalı frenli araçlar sabit istasyona gider.", f"Günü ve yeri öğrenmek için: {CAGRI_MERKEZI}."]),
+            ("Motosikletimi nereye götürmeliyim?", "Motosiklete özel istasyonlar Ankara, Antalya, İstanbul, İzmir ve Muğla'da var.", ["Adresleri İstasyonlar sayfasında bulabilirsiniz.", "Başka istasyona gidecekseniz motosiklet kabul ettiğini önceden sorun.", "Kaskınızı götürün, fren denemesi sürüşle yapılır."]),
             ("Elektrikli araçlar da girer mi?", "Evet. Egzoz ölçümü dışında kontroller aynıdır.", ["Elektrikli ve hibrit araçlar egzoz ölçümünden muaftır."])])]),
     ("sonuc", "Sonuç ve tekrar", "sonuc", [
         ("Sonucu anlama", [
