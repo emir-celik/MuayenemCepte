@@ -26,6 +26,8 @@ Adres: `/yetkili`. İlk yöneticiyi siz eklersiniz, diğer çalışanları yöne
 uv run python -m app.yetkili kullanici.adi "Ad Soyad"
 ```
 
+- Yönetici, başka bir yöneticinin şifresini panelden değiştiremez. Unutulan yönetici şifresi yukarıdaki komutla, aynı kullanıcı adı yazılarak yenilenir.
+- Çalışanlar üye giriş sayfasından da kullanıcı adıyla girebilir.
 - **Yönetici** bütün istasyonları görür, çalışan ekler, giriş kapatır. **Görevli** ve **denetçi** yalnız kendi istasyonunu görür.
 - Panel; geleni, gelmeyeni, sonucu, kalma nedenini, aracı denetleyeni ve alınan ücreti gösterir. Ücreti sunucu hesaplar, her işlem kişi ve saatle kaydedilir.
 - Örnek çalışan ve randevular: `uv run python -m app.ornek_veri`. Silmek için sonuna `--sil` yazın. Şifreler, depoya girmeyen `yerel-hesaplar.txt` dosyasına yazılır.
@@ -44,9 +46,9 @@ Siteye konan int8 ONNX dosyasıyla, kurallar olmadan ölçüldü (`model/rapor.j
 
 | Sınav | Cümle | Doğru konu | Yanlış cevap | Konu dışını yakalama |
 | --- | --- | --- | --- | --- |
-| Günlük dille yazılmış sorular | 119 | %89,5 | %2,9 | %100 (14 cümle) |
+| Günlük dille yazılmış sorular | 119 | %90,5 | %3,8 | %100 (14 cümle) |
 | TÜVTÜRK soru-cevap başlıkları | 40 | %97,5 | %0 | - |
-| MASSIVE, konu dışı | 400 | - | - | %99,0 |
+| MASSIVE, konu dışı | 400 | - | - | %98,8 |
 | Araç kelimesi geçen saçma cümleler | 30 | - | - | %100 |
 
 Sınırlar: Eğitim ve günlük dil sınavını aynı kişi yazdı, gerçek kullanıcı sorusu yok. Sonuç gerçek kullanımda daha düşük olabilir. Sınav, eğitim sırasında dört kez çalıştırıldı; model ve eşik seçimi ayrı geliştirme kümesiyle yapıldı. Sınavdaki "ehliyetimi kaybettim" hatası için sonradan kural eklendi.

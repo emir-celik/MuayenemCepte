@@ -14,6 +14,7 @@ import torch
 from sklearn.metrics import confusion_matrix, f1_score
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
+from egitim.tasma import tasmaz_yap
 from egitim.veri import kumeler
 
 KOK = Path(__file__).resolve().parent.parent
@@ -100,6 +101,7 @@ def onnx_yaz(model, tok, etiketler, esik):
                       dynamic_axes={"input_ids": {0: "b", 1: "n"}, "attention_mask": {0: "b", 1: "n"}, "logits": {0: "b"}})
     quantize_dynamic(ham, CIKTI / "niyet.onnx", weight_type=QuantType.QInt8, per_channel=True)
     ham.unlink()
+    tasmaz_yap(CIKTI / "niyet.onnx")
     tok.backend_tokenizer.save(str(CIKTI / "tokenizer.json"))
     (CIKTI / "ayar.json").write_text(json.dumps({"etiketler": etiketler, "esik": esik, "uzunluk": UZUNLUK}, ensure_ascii=False, indent=1), encoding="utf-8")
 

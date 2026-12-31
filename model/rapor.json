@@ -6,10 +6,10 @@
  "sinav": {
   "yazilan": {
    "cumle": 119,
-   "alan_ici_dogruluk": 0.895,
-   "macro_f1": 0.907,
-   "esik_ustu_yanlis_cevap": 0.029,
-   "cevapsiz": 0.124,
+   "alan_ici_dogruluk": 0.905,
+   "macro_f1": 0.914,
+   "esik_ustu_yanlis_cevap": 0.038,
+   "cevapsiz": 0.095,
    "konu_disi_yakalama": 1.0
   },
   "resmi": {
@@ -17,11 +17,11 @@
    "alan_ici_dogruluk": 0.975,
    "macro_f1": 0.952,
    "esik_ustu_yanlis_cevap": 0.0,
-   "cevapsiz": 0.05
+   "cevapsiz": 0.075
   },
   "massive": {
    "cumle": 400,
-   "konu_disi_yakalama": 0.99
+   "konu_disi_yakalama": 0.988
   },
   "sacma": {
    "cumle": 30,
