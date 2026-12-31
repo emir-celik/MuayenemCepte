@@ -16,10 +16,11 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHata
 
-from app import asistan, bilgi, plaka, randevu, uyelik
+from app import araclarim, asistan, bilgi, plaka, randevu, uyelik, yetkili
 from app.db import baglan, hazirla
 from app.hata import KullaniciHatasi
 from app.model import model
+from app.onkontrol import LISTE as ON_KONTROL
 from app.sorular import SORULAR
 
 KOK = Path(__file__).resolve().parent.parent
@@ -39,6 +40,7 @@ async def yasam_dongusu(app: FastAPI):
 app = FastAPI(title="MuayenemCepte", lifespan=yasam_dongusu, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIK), name="static")
 sablon = Jinja2Templates(directory=Path(__file__).parent / "sablonlar")
+sablon.env.add_extension("jinja2.ext.loopcontrols")
 sablon.env.filters["para"] = bilgi.para
 _GUN = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
 _AY = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
@@ -54,6 +56,7 @@ sablon.env.filters["gun_ad"] = gun_ad
 sablon.env.globals.update(demo_uyari=os.environ.get("DEMO_UYARI") == "1", surum=SURUM, araclar=bilgi.ARACLAR, resmi=bilgi.RESMI_RANDEVU, cagri=bilgi.CAGRI_MERKEZI, kaynak=bilgi.KAYNAK, kontrol=bilgi.KONTROL)
 
 CEREZ = "oturum"
+YETKILI_CEREZ = "yetkili"
 _istekler: dict[str, deque] = defaultdict(deque)
 
 
@@ -81,10 +84,10 @@ async def basliklar(istek: Request, devam):
     yanit.headers["Content-Security-Policy"] = CSP
     yanit.headers["X-Content-Type-Options"] = "nosniff"
     yanit.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    yanit.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    yanit.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(self)"
     if istek.url.path.startswith("/static/"):
         yanit.headers["Cache-Control"] = "public, max-age=31536000, immutable" if "v" in istek.query_params else "public, max-age=3600"
-    elif istek.url.path.startswith("/api/"):
+    elif istek.url.path.startswith(("/api/", "/yetkili", "/hesabim")):
         yanit.headers["Cache-Control"] = "no-store"
     return yanit
 
@@ -104,7 +107,7 @@ async def dogrulama_hatasi(istek: Request, h: RequestValidationError):
 @app.exception_handler(StarletteHata)
 async def http_hatasi(istek: Request, h: StarletteHata):
     if istek.url.path.startswith("/api/"):
-        return JSONResponse({"hata": h.detail if h.status_code in (401, 429) else "İstek yapılamadı."}, h.status_code)
+        return JSONResponse({"hata": h.detail if h.status_code in (401, 403, 429) else "İstek yapılamadı."}, h.status_code)
     return sayfa(istek, "hata.html", "Sayfa bulunamadı", durum=h.status_code, kod=h.status_code)
 
 
@@ -119,6 +122,15 @@ def giris_gerekli(istek: Request) -> dict:
 
 
 Uye = Annotated[dict, Depends(giris_gerekli)]
+
+
+def yetkili_gerekli(istek: Request) -> dict:
+    if not (y := yetkili.kim(istek.cookies.get(YETKILI_CEREZ))):
+        raise HTTPException(401, "Oturumunuz kapandı. Yeniden giriş yapın.")
+    return y
+
+
+Yetkili = Annotated[dict, Depends(yetkili_gerekli)]
 
 
 def _oturumlu(istek: Request, anahtar: str) -> JSONResponse:
@@ -171,19 +183,20 @@ def muayene_gunu(istek: Request):
 
 @app.get("/istasyonlar", response_class=HTMLResponse)
 def istasyonlar(istek: Request, il: Annotated[str, Query(max_length=30)] = ""):
-    return sayfa(istek, "istasyonlar.html", "Muayene istasyonları", iller=bilgi.ILLER, istasyonlar=list(bilgi.ISTASYONLAR.values()), secili=il if il in bilgi.ILLER else "")
+    return sayfa(istek, "istasyonlar.html", "Muayene istasyonları", iller=bilgi.ILLER, istasyonlar=list(bilgi.ISTASYONLAR.values()), motosiklet=bilgi.MOTOSIKLET, secili=il if il in bilgi.ILLER else "")
 
 
 @app.get("/randevu", response_class=HTMLResponse)
 def randevu_sayfasi(istek: Request):
-    return sayfa(istek, "randevu.html", "Randevu al", iller=bilgi.ILLER, istasyonlar=list(bilgi.ISTASYONLAR.values()))
+    u = uyelik.uye(istek.cookies.get(CEREZ))
+    return sayfa(istek, "randevu.html", "Randevu al", kayitli=araclarim.listele(u["id"]) if u else [], iller=bilgi.ILLER, istasyonlar=list(bilgi.ISTASYONLAR.values()))
 
 
 @app.get("/hesabim", response_class=HTMLResponse)
 def hesabim(istek: Request):
     if not (u := uyelik.uye(istek.cookies.get(CEREZ))):
         return RedirectResponse("/giris?sonra=/hesabim", 303)
-    return sayfa(istek, "hesabim.html", "Hesabım", randevular=randevu.listele(u["id"]))
+    return sayfa(istek, "hesabim.html", "Hesabım", randevular=randevu.listele(u["id"]), araclarim=araclarim.listele(u["id"]), tarih_ad=araclarim.TARIHLER, gecmis=yetkili.uye_gecmisi(u["id"]))
 
 
 @app.get("/giris", response_class=HTMLResponse)
@@ -199,6 +212,20 @@ def giris_sayfasi(istek: Request, sonra: Annotated[str, Query(max_length=30)] = 
 @app.get("/sorular", response_class=HTMLResponse)
 def sorular(istek: Request):
     return sayfa(istek, "sorular.html", "Sık sorulan sorular", sorular=SORULAR)
+
+
+@app.get("/on-kontrol", response_class=HTMLResponse)
+def on_kontrol(istek: Request):
+    return sayfa(istek, "onkontrol.html", "Evde ön kontrol", liste=ON_KONTROL)
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    """Siteyi telefonun ana ekranına uygulama gibi ekletir."""
+    simge = [{"src": f"/static/simge-{b}.png?v={SURUM}", "sizes": f"{b}x{b}", "type": "image/png", "purpose": a} for b, a in ((192, "any"), (512, "any"), (512, "maskable"))]
+    return JSONResponse({"name": "MuayenemCepte", "short_name": "MuayenemCepte", "lang": "tr", "id": "/", "start_url": "/", "scope": "/", "display": "standalone",
+                         "background_color": "#ffffff", "theme_color": "#0b4a94", "icons": simge,
+                         "shortcuts": [{"name": "Randevu al", "url": "/randevu"}, {"name": "Hesabım", "url": "/hesabim"}]}, media_type="application/manifest+json")
 
 
 @app.get("/gizlilik", response_class=HTMLResponse)
@@ -292,6 +319,50 @@ class Degisiklik(Kod):
     saat: str = Field(max_length=5)
 
 
+class Arac(Plaka):
+    arac: str = Field(max_length=20)
+    muayene: date | None = None
+    sigorta: date | None = None
+    egzoz: date | None = None
+
+
+class No(BaseModel):
+    id: int
+
+
+class YetkiliGiris(BaseModel):
+    kullanici: str = Field(max_length=30)
+    sifre: str = Field(max_length=128)
+
+
+class Kabul(No):
+    gecikme_ay: int = Field(ge=0, le=600)
+    egzoz: bool
+    tekrar: bool
+    odeme: str = Field(default="", max_length=10)
+
+
+class Sonuc(No):
+    sonuc: str = Field(max_length=12)
+    denetci: int
+    kusurlar: list[Annotated[str, Field(max_length=15)]] = Field(max_length=20)
+    aciklama: str = Field(max_length=300)
+
+
+class YeniCalisan(YetkiliGiris):
+    ad: str = Field(max_length=60)
+    gorev: str = Field(max_length=10)
+    istasyon: int | None = None
+
+
+class CalisanDurum(No):
+    etkin: bool
+
+
+class CalisanSifre(No):
+    sifre: str = Field(max_length=128)
+
+
 class Mesaj(BaseModel):
     mesaj: str = Field(min_length=1, max_length=300)
     durum: asistan.Durum = asistan.Durum()
@@ -345,7 +416,9 @@ def api_plaka(p: Plaka):
 @app.post("/api/randevu")
 def api_randevu(istek: Request, r: YeniRandevu, u: Uye):
     sinirla(istek, "randevu", 10)
-    return randevu.olustur(u["id"], r.istasyon, r.arac, r.plaka, r.tarih, r.saat)
+    y = randevu.olustur(u["id"], r.istasyon, r.arac, r.plaka, r.tarih, r.saat)
+    araclarim.randevudan_ekle(u["id"], y["plaka"], y["arac"])
+    return y
 
 
 @app.post("/api/randevu/degistir")
@@ -358,6 +431,108 @@ def api_degistir(istek: Request, g: Degisiklik, u: Uye):
 def api_iptal(istek: Request, g: Kod, u: Uye):
     sinirla(istek, "randevu", 10)
     return randevu.iptal(u["id"], g.kod)
+
+
+@app.post("/api/arac")
+def api_arac(istek: Request, a: Arac, u: Uye):
+    sinirla(istek, "arac", 20)
+    araclarim.kaydet(u["id"], a.plaka, a.arac, a.muayene, a.sigorta, a.egzoz)
+    return {"tamam": True}
+
+
+@app.post("/api/arac/sil")
+def api_arac_sil(a: No, u: Uye):
+    araclarim.sil(u["id"], a.id)
+    return {"tamam": True}
+
+
+@app.get("/yetkili", response_class=HTMLResponse)
+def yetkili_sayfasi(istek: Request):
+    y = yetkili.kim(istek.cookies.get(YETKILI_CEREZ))
+    return sablon.TemplateResponse(istek, "yetkili.html", {"y": y, "bugun": bilgi.bugun(), "iller": bilgi.ILLER, "istasyonlar": list(bilgi.ISTASYONLAR.values()),
+                                                          "sonuclar": yetkili.SONUC, "kusurlar": yetkili.KUSUR, "gorevler": yetkili.GOREV})
+
+
+@app.post("/api/yetkili/giris")
+def api_yetkili_giris(istek: Request, g: YetkiliGiris):
+    sinirla(istek, "yetkili", 8)
+    sinirla(istek, "yetkili|" + g.kullanici.strip().lower(), 5)
+    y = JSONResponse({"tamam": True})
+    y.set_cookie(YETKILI_CEREZ, yetkili.giris(g.kullanici, g.sifre), max_age=int(yetkili.OTURUM.total_seconds()), httponly=True, samesite="strict", secure=istek.url.scheme == "https")
+    return y
+
+
+@app.post("/api/yetkili/cikis")
+def api_yetkili_cikis(istek: Request):
+    if a := istek.cookies.get(YETKILI_CEREZ):
+        yetkili.cikis(a)
+    y = JSONResponse({"tamam": True})
+    y.delete_cookie(YETKILI_CEREZ)
+    return y
+
+
+@app.get("/api/yetkili/randevular")
+def api_yetkili_randevular(y: Yetkili, bas: date, bit: date, istasyon: int | None = None):
+    return yetkili.liste(y, bas, bit, istasyon)
+
+
+@app.get("/api/yetkili/rapor")
+def api_yetkili_rapor(y: Yetkili, bas: date, bit: date, istasyon: int | None = None):
+    return yetkili.rapor(y, bas, bit, istasyon)
+
+
+@app.get("/api/yetkili/hesap")
+def api_yetkili_hesap(y: Yetkili, id: int, gecikme_ay: Annotated[int, Query(ge=0, le=600)] = 0, egzoz: bool = False, tekrar: bool = False):
+    return yetkili.hesap(y, id, gecikme_ay, egzoz, tekrar)
+
+
+@app.post("/api/yetkili/geldi")
+def api_yetkili_geldi(y: Yetkili, k: Kabul):
+    return yetkili.geldi(y, k.id, k.gecikme_ay, k.egzoz, k.tekrar, k.odeme)
+
+
+@app.post("/api/yetkili/gelmedi")
+def api_yetkili_gelmedi(y: Yetkili, k: No):
+    return yetkili.gelmedi(y, k.id)
+
+
+@app.post("/api/yetkili/geri-al")
+def api_yetkili_geri(y: Yetkili, k: No):
+    return yetkili.geri_al(y, k.id)
+
+
+@app.post("/api/yetkili/sonuc")
+def api_yetkili_sonuc(y: Yetkili, s: Sonuc):
+    return yetkili.sonuc_yaz(y, s.id, s.sonuc, s.denetci, s.kusurlar, s.aciklama)
+
+
+@app.get("/api/yetkili/calisanlar")
+def api_calisanlar(y: Yetkili):
+    return {"calisanlar": yetkili.calisanlar(y)}
+
+
+@app.post("/api/yetkili/calisan")
+def api_calisan(y: Yetkili, c: YeniCalisan):
+    return {"id": yetkili.calisan_ekle(y, c.ad, c.kullanici, c.sifre, c.gorev, c.istasyon)}
+
+
+@app.post("/api/yetkili/calisan/durum")
+def api_calisan_durum(y: Yetkili, c: CalisanDurum):
+    yetkili.calisan_durum(y, c.id, c.etkin)
+    return {"tamam": True}
+
+
+@app.post("/api/yetkili/calisan/sifre")
+def api_calisan_sifre(y: Yetkili, c: CalisanSifre):
+    yetkili.calisan_sifre(y, c.id, c.sifre)
+    return {"tamam": True}
+
+
+@app.post("/api/yetkili/sifre")
+def api_yetkili_sifre(istek: Request, y: Yetkili, s: SifreDegisimi):
+    sinirla(istek, "yetkili-sifre", 6)
+    yetkili.sifre_degistir(y, s.eski, s.yeni)
+    return {"tamam": True}
 
 
 @app.post("/api/sohbet")

@@ -22,4 +22,4 @@ def hazirla() -> None:
     with baglan() as b:
         b.execute("SELECT pg_advisory_xact_lock(4581)")
         b.execute(sema)
-        b.execute("DELETE FROM randevular WHERE tarih < current_date - 30")
+        b.execute("DELETE FROM randevular WHERE tarih < current_date - 30 AND sonuc IS NULL AND gelis IS DISTINCT FROM 'geldi'")

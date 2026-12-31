@@ -100,7 +100,7 @@ def _gecmisi_kapat(b: psycopg.Connection, plaka: str, an: datetime) -> None:
 
 def _goster(r: dict) -> dict:
     return {"kod": r["kod"], "plaka": r["plaka"], "arac": r["arac"], "arac_ad": ARACLAR[r["arac"]].ad, "istasyon": ISTASYONLAR[r["istasyon_id"]],
-            "tarih": r["tarih"].isoformat(), "saat": r["saat"].strftime("%H:%M"), "durum": r["durum"]}
+            "tarih": r["tarih"].isoformat(), "saat": r["saat"].strftime("%H:%M"), "durum": r["durum"], "gelis": r["gelis"], "sonuc": r["sonuc"]}
 
 
 def olustur(uye_id: int, istasyon_id: int, arac: str, plaka: str, gun: date, saat: str, an: datetime | None = None) -> dict:
@@ -141,6 +141,8 @@ def _bul(b: psycopg.Connection, uye_id: int, kod: str, an: datetime) -> dict:
     r = b.execute("SELECT * FROM randevular WHERE uye_id = %s AND kod = %s FOR UPDATE", (uye_id, kod)).fetchone()
     if not r:
         raise RandevuHatasi("Randevu bulunamadı.")
+    if r["gelis"]:
+        raise RandevuHatasi("İstasyon bu randevu için işlem yapmış. Değişiklik için istasyona başvurun.")
     if r["durum"] != "etkin" or datetime.combine(r["tarih"], r["saat"]) <= an:
         raise RandevuHatasi("Bu randevu artık değiştirilemez. Yeni randevu alın.")
     return r

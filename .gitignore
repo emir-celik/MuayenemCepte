@@ -4,3 +4,4 @@ __pycache__/
 .env
 # Eğitim ara dosyaları
 egitim/gecici/
+yerel-hesaplar.txt

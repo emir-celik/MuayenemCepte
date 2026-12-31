@@ -52,7 +52,7 @@ def _sifre_denetle(sifre: str) -> None:
 def _oturum_ac(b: psycopg.Connection, uye_id: int) -> str:
     anahtar = secrets.token_urlsafe(32)
     b.execute("DELETE FROM oturumlar WHERE bitis < now()")
-    b.execute("DELETE FROM randevular WHERE tarih < current_date - 30")
+    b.execute("DELETE FROM randevular WHERE tarih < current_date - 30 AND sonuc IS NULL AND gelis IS DISTINCT FROM 'geldi'")
     b.execute("INSERT INTO oturumlar (ozet, uye_id, bitis) VALUES (%s, %s, now() + %s)", (_ozet(anahtar), uye_id, OTURUM))
     return anahtar
 
@@ -112,4 +112,6 @@ def sifre_degistir(uye_id: int, eski: str, yeni: str) -> str:
 def sil(uye_id: int, sifre: str) -> None:
     with baglan() as b:
         _sifre_iste(b, uye_id, sifre)
+        # Alınan ücret ve sonuç istasyonun kaydıdır; kişiyi gösteren her şey silinerek kalır.
+        b.execute("UPDATE randevular SET uye_id = NULL, plaka = '', aciklama = '', kod = 'S' || id, durum = 'gecti' WHERE uye_id = %s AND gelis = 'geldi'", (uye_id,))
         b.execute("DELETE FROM uyeler WHERE id = %s", (uye_id,))
