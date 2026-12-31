@@ -1,0 +1,1409 @@
+{
+"kaynak": "https://www.tuvturk.com.tr/istasyonlar/arac-muayene-istasyonlari",
+"kontrol": "2026-12-31",
+"iller": [
+"Adana",
+"Adıyaman",
+"Afyonkarahisar",
+"Ağrı",
+"Amasya",
+"Ankara",
+"Antalya",
+"Artvin",
+"Aydın",
+"Balıkesir",
+"Bilecik",
+"Bingöl",
+"Bitlis",
+"Bolu",
+"Burdur",
+"Bursa",
+"Çanakkale",
+"Çankırı",
+"Çorum",
+"Denizli",
+"Diyarbakır",
+"Edirne",
+"Elazığ",
+"Erzincan",
+"Erzurum",
+"Eskişehir",
+"Gaziantep",
+"Giresun",
+"Gümüşhane",
+"Hakkari",
+"Hatay",
+"Isparta",
+"Mersin",
+"İstanbul",
+"İzmir",
+"Kars",
+"Kastamonu",
+"Kayseri",
+"Kırklareli",
+"Kırşehir",
+"Kocaeli",
+"Konya",
+"Kütahya",
+"Malatya",
+"Manisa",
+"Kahramanmaraş",
+"Mardin",
+"Muğla",
+"Muş",
+"Nevşehir",
+"Niğde",
+"Ordu",
+"Rize",
+"Sakarya",
+"Samsun",
+"Siirt",
+"Sinop",
+"Sivas",
+"Tekirdağ",
+"Tokat",
+"Trabzon",
+"Tunceli",
+"Şanlıurfa",
+"Uşak",
+"Van",
+"Yozgat",
+"Zonguldak",
+"Aksaray",
+"Bayburt",
+"Karaman",
+"Kırıkkale",
+"Batman",
+"Şırnak",
+"Bartın",
+"Ardahan",
+"Iğdır",
+"Yalova",
+"Karabük",
+"Kilis",
+"Osmaniye",
+"Düzce"
+],
+"istasyonlar": [
+{
+"il": "Adana",
+"ad": "Adana Ceyhan",
+"adres": "Büyükmangıt Mah. Özdemir Sabancı Bulv. No:8 Ceyhan/Adana",
+"id": 1
+},
+{
+"il": "Adana",
+"ad": "Adana Kozan",
+"adres": "Varsaklar Mah. Adana Cad. No: 283/A Kozan Adana",
+"id": 2
+},
+{
+"il": "Adana",
+"ad": "Adana Seyhan",
+"adres": "Büyükdikili Mah. Otoban Giriş Yolu Sok.NO:22/A Seyhan / Adana",
+"id": 3
+},
+{
+"il": "Adana",
+"ad": "Adana Yüreğir",
+"adres": "Levent Mh. 1792. Sok. No:11 Yüreğir / Adana",
+"id": 4
+},
+{
+"il": "Adana",
+"ad": "Adana Zeytinli",
+"adres": "Büyükdikili mahallesi, Turhan Cemal Beriker Bulvarı, No:772 Seyhan / Adana",
+"id": 5
+},
+{
+"il": "Adıyaman",
+"ad": "Adıyaman Kahta",
+"adres": "Ortanca Köyü, Ortanca Küme Evleri No:270 İç Kapı No:1 Kahta / Adıyaman",
+"id": 6
+},
+{
+"il": "Adıyaman",
+"ad": "Adıyaman Merkez",
+"adres": "Altınşehir Mahallesi, Gölbaşı Yolu Bulvarı TÜVTÜRK Araç Muayene İstasyonu Sitesi No:68 Merkez/Adıyaman",
+"id": 7
+},
+{
+"il": "Afyonkarahisar",
+"ad": "Afyon Dinar",
+"adres": "Hürriyet Mah. Yeni Denizli Cad. No: 152 Dinar / Afyonkarahisar",
+"id": 8
+},
+{
+"il": "Afyonkarahisar",
+"ad": "Afyon Merkez",
+"adres": "Sakarya Mah. Ankara Cad. No:31 Susuz-Afyonkarahisar",
+"id": 9
+},
+{
+"il": "Afyonkarahisar",
+"ad": "Afyon Sandıklı",
+"adres": "Yunus Emre Mah. Antalya Cad. No: 271 Sandıklı / Afyonkarahisar",
+"id": 10
+},
+{
+"il": "Ağrı",
+"ad": "Ağrı Merkez",
+"adres": "Mehmet Akif Ersoy Mahallesi Çevre Yolu Caddesi No:182 Merkez / AĞRI",
+"id": 11
+},
+{
+"il": "Aksaray",
+"ad": "Aksaray Merkez",
+"adres": "Bahçesaray Mah. 135 Necmettin Erbakan Bulvarı No: 174 AKSARAY",
+"id": 12
+},
+{
+"il": "Amasya",
+"ad": "Amasya Merkez",
+"adres": "Küçük Sanayi Sitesi No: 39 Merkez / Amasya",
+"id": 13
+},
+{
+"il": "Amasya",
+"ad": "Amasya Merzifon",
+"adres": "Buğdaylı Mah. No:17 Merzifon / Amasya",
+"id": 14
+},
+{
+"il": "Ankara",
+"ad": "Ankara Akyurt",
+"adres": "Balıkhisar Mah.Çankırı Bulvarı 11.Sok. No:99 Akyurt - Ankara",
+"id": 15
+},
+{
+"il": "Ankara",
+"ad": "Ankara Beypazarı",
+"adres": "Ayvaşık Mah. 1808 Ada 1. Parsel Beypazarı / Ankara",
+"id": 16
+},
+{
+"il": "Ankara",
+"ad": "Ankara Gölbaşı",
+"adres": "Oğulbey Mah. Gölbaşı / Ankara",
+"id": 17
+},
+{
+"il": "Ankara",
+"ad": "Ankara İstanbul Yolu",
+"adres": "Şehit Osman Avcı Mah. Malazgirt 1071 Cad. 23.Sok. No:23 Eryaman-Etimesgut / ANKARA",
+"id": 18
+},
+{
+"il": "Ankara",
+"ad": "Ankara İvedik",
+"adres": "İvedik Mah. 1502. Cad. 99. Sok. No: 9 Yenimahalle / Ankara",
+"id": 19
+},
+{
+"il": "Ankara",
+"ad": "Ankara Lojistik Üssü",
+"adres": "Kışla Mah. Kışla Kümeevleri No:101 Kahramankazan / ANKARA",
+"id": 20
+},
+{
+"il": "Ankara",
+"ad": "Ankara Polatlı",
+"adres": "Gülveren Mah. Iraz Sok. No:6 Polatlı / Ankara",
+"id": 21
+},
+{
+"il": "Ankara",
+"ad": "Ankara Şereflikoçhisar",
+"adres": "Şeyh Kuyusu Mah. E-90 Karayolu No:7 Şereflikoçhisar / Ankara",
+"id": 22
+},
+{
+"il": "Antalya",
+"ad": "Antalya Alanya",
+"adres": "Konaklı Mah. Cevdet Atilla Cad. No:14 Alanya / Antalya",
+"id": 23
+},
+{
+"il": "Antalya",
+"ad": "Antalya Kaş",
+"adres": "Kocaan Mevki Merkez Mah. 122/1 Parsel Göl Cad. No: 11 Kaş / ANTALYA",
+"id": 24
+},
+{
+"il": "Antalya",
+"ad": "Antalya Korkuteli",
+"adres": "Kargalık Mah. 5050 Sk. Tüvtürk Araç İst. Apt. No:4/1 Korkuteli / ANTALYA",
+"id": 25
+},
+{
+"il": "Antalya",
+"ad": "Antalya Kumluca",
+"adres": "Belen Karadere Mah. No: 18 Kumluca / Antalya",
+"id": 26
+},
+{
+"il": "Antalya",
+"ad": "Antalya Manavgat",
+"adres": "Sanayi Mah. 2072 Sok. No: 3 Manavgat / Antalya",
+"id": 27
+},
+{
+"il": "Antalya",
+"ad": "Antalya Serik",
+"adres": "Akçaalan Mah. 4119 Sk. No:26/1 Serik / ANTALYA",
+"id": 28
+},
+{
+"il": "Antalya",
+"ad": "Antalya Sütçüler",
+"adres": "Baraj Mahallesi Prof Dr. Necmettin Erbakan Cad. No: 79 Kepez / ANTALYA",
+"id": 29
+},
+{
+"il": "Antalya",
+"ad": "Antalya Yeşilbayır",
+"adres": "Yeşilbayır Mah. Akdeniz Bulv. No: 151 Döşemealtı / Antalya",
+"id": 30
+},
+{
+"il": "Ardahan",
+"ad": "Ardahan Merkez",
+"adres": "Halilefendi Mahallesi, 284. Sokak No:2 Merkez / Ardahan",
+"id": 31
+},
+{
+"il": "Artvin",
+"ad": "Artvin Merkez",
+"adres": "Aydoğan Mevkii Ayrancı Sokak No:1/1 Seyitler Köyü Artvin / Merkez",
+"id": 32
+},
+{
+"il": "Aydın",
+"ad": "Aydın Merkez",
+"adres": "Işıklı Mah. 2668 (Işıklı Mücavir) Sokak No: 3 Efeler / Aydın",
+"id": 33
+},
+{
+"il": "Aydın",
+"ad": "Aydın Nazilli",
+"adres": "İsabeyli Mahallesi 4271. Sokak No:4 Nazilli /Aydın",
+"id": 34
+},
+{
+"il": "Aydın",
+"ad": "Aydın Söke",
+"adres": "Yenicamii Mah. 847 Sok. No:2 Söke / Aydın",
+"id": 35
+},
+{
+"il": "Balıkesir",
+"ad": "Balıkesir Ayvalık",
+"adres": "Küçükköy Mahallesi 19317 Sokak No:7 Ayvalık / Balıkesir",
+"id": 36
+},
+{
+"il": "Balıkesir",
+"ad": "Balıkesir Bandırma",
+"adres": "600 Evler Mah. 2112 Sk. No:12 Bandırma / Balıkesir",
+"id": 37
+},
+{
+"il": "Balıkesir",
+"ad": "Balıkesir Edremit",
+"adres": "Yolören Mahallesi Yolören 60. Sokak No.4 Edremit/Balıkesir",
+"id": 38
+},
+{
+"il": "Balıkesir",
+"ad": "Balıkesir Merkez",
+"adres": "Gümüşçeşme Mahallesi, 8165. Sokak No:40 Altıeylül/Balıkesir",
+"id": 39
+},
+{
+"il": "Bartın",
+"ad": "Bartın Merkez",
+"adres": "Çaydüzü Mah. Kazım Karabekir Cad. No: 79 Merkez / Bartın",
+"id": 40
+},
+{
+"il": "Batman",
+"ad": "Batman Merkez",
+"adres": "Site Mah. Özgürlük Bulvarı No:180 BATMAN",
+"id": 41
+},
+{
+"il": "Bayburt",
+"ad": "Bayburt Merkez",
+"adres": "Singah Mah. Köroğlu Cad. No: 9 Merkez / Bayburt",
+"id": 42
+},
+{
+"il": "Bilecik",
+"ad": "Bilecik Bozüyük",
+"adres": "Yeni Çevreyolu Bozüyük / Bilecik",
+"id": 43
+},
+{
+"il": "Bilecik",
+"ad": "Bilecik Merkez",
+"adres": "Küplü Eskişehir Cad. No: 2 Merkez / Bilecik",
+"id": 44
+},
+{
+"il": "Bingöl",
+"ad": "Bingöl Merkez",
+"adres": "Kale Önü Mah. Kemer Sok. No:2 Merkez / Bingöl",
+"id": 45
+},
+{
+"il": "Bitlis",
+"ad": "Bitlis Merkez",
+"adres": "Beşminare Mah. Ahmet Eren Bulv. 1. Sok. No: 169 Merkez / Bitlis",
+"id": 46
+},
+{
+"il": "Bolu",
+"ad": "Bolu Gerede",
+"adres": "Yunuslar Köyü Merkez Mevkii Yunuslar Köy Yolu Küme Evleri Tüvtürk Araç Muayene İstasyonu Blok No 34 Gerede Bolu",
+"id": 47
+},
+{
+"il": "Bolu",
+"ad": "Bolu Merkez",
+"adres": "Vakıfgeçitveren Köyü Vakıfgeçitveren Merkez D-100 Karayolu Caddesi No: 93A Bolu",
+"id": 48
+},
+{
+"il": "Burdur",
+"ad": "Burdur Bucak",
+"adres": "Çamlıca Mah. Kervan Cad. No:252 Bucak / Burdur",
+"id": 49
+},
+{
+"il": "Burdur",
+"ad": "Burdur Merkez",
+"adres": "Bağlar Mah. Şeker Plajı Cad. No: 84 Burdur",
+"id": 50
+},
+{
+"il": "Bursa",
+"ad": "Bursa Gemlik",
+"adres": "Engürücük Köyü, Köy Sokağı No:407/1 Gemlik / BURSA",
+"id": 51
+},
+{
+"il": "Bursa",
+"ad": "Bursa İnegöl",
+"adres": "Huzur Mah. 70. Sok No : 4 İnegöl/Bursa",
+"id": 52
+},
+{
+"il": "Bursa",
+"ad": "Bursa Karacabey",
+"adres": "Canbalı Mah. Çakıllıkuyu Mevki Küme Evler No: 36 Karacabey / BURSA",
+"id": 53
+},
+{
+"il": "Bursa",
+"ad": "Bursa Merkez",
+"adres": "Ahmet Vefik Paşa Mah. Yüzbaşı Sok. No: 8 Kestel / BURSA",
+"id": 54
+},
+{
+"il": "Bursa",
+"ad": "Bursa Mustafakemalpaşa",
+"adres": "Tatkavaklı Mahallesi Balıkesir Cad. No:83 Mustafakemalpaşa/BURSA 16550",
+"id": 55
+},
+{
+"il": "Bursa",
+"ad": "Bursa Nilüfer",
+"adres": "Alaaddinbey Mah. 626.Sok. No: 1 İç Kapı No: 1 Nilüfer / BURSA",
+"id": 56
+},
+{
+"il": "Bursa",
+"ad": "Bursa Orhangazi",
+"adres": "Muradiye Mah. Bursa Yalova Yolu Cad. No: 36/1 Orhangazi / BURSA",
+"id": 57
+},
+{
+"il": "Çanakkale",
+"ad": "Çanakkale Çan",
+"adres": "İstiklal Mahallesi Çevre Yolu Sokak No:63 Çan/Çanakkale",
+"id": 58
+},
+{
+"il": "Çanakkale",
+"ad": "Çanakkale Ezine",
+"adres": "Camikebir Mah. Bayramiç Asfaltı Sok. No:06 Ezine / Çanakkale",
+"id": 59
+},
+{
+"il": "Çanakkale",
+"ad": "Çanakkale Merkez",
+"adres": "İsmet Paşa Mah. Atikhisar Cad. No: 112 / Çanakkale-Merkez",
+"id": 60
+},
+{
+"il": "Çankırı",
+"ad": "Çankırı Merkez",
+"adres": "Abdulhalik Renda Mah. Aşağı Ballıca Mevki 371 Ada 11 Parsel Merkez / Çankırı",
+"id": 61
+},
+{
+"il": "Çorum",
+"ad": "Çorum Merkez",
+"adres": "Mimar Sinan Mah. Ankara Yolu Bulvarı No:157 ÇORUM",
+"id": 62
+},
+{
+"il": "Çorum",
+"ad": "Çorum Osmancık",
+"adres": "Çiftikler Mahallesi Gökbel Bağlar Küme Evleri 29/4 Osmancık / ÇORUM",
+"id": 63
+},
+{
+"il": "Çorum",
+"ad": "Çorum Sungurlu",
+"adres": "Örnekevler Mah. Ankara Samsun Cad. No:10 Sungurlu / ÇORUM",
+"id": 64
+},
+{
+"il": "Denizli",
+"ad": "Denizli Acıpayam",
+"adres": "Yeni Mahalle 413 Sok. No:7 20800 Acıpayam / Denizli",
+"id": 65
+},
+{
+"il": "Denizli",
+"ad": "Denizli Çivril",
+"adres": "Yukarı Mah. 1118 Sok No: 9 Çivril / Denizli",
+"id": 66
+},
+{
+"il": "Denizli",
+"ad": "Denizli Merkez",
+"adres": "Hacıeyüplü Mah. 3204. Sok. No:2/2 Merkezefendi / Denizli",
+"id": 67
+},
+{
+"il": "Diyarbakır",
+"ad": "Diyarbakır Merkez",
+"adres": "Bağcılar Mah. Zümrüt Kent Cad. No: 74 Merkez / Diyarbakır",
+"id": 68
+},
+{
+"il": "Diyarbakır",
+"ad": "Diyarbakır Silvan",
+"adres": "Selahattin Mah. Diyarbakır Cad. No: 267 Silvan / Diyarbakır",
+"id": 69
+},
+{
+"il": "Düzce",
+"ad": "Düzce Merkez",
+"adres": "Sancaklar Mah. Akçakoca Yolu 3. Km. Aziziye (Günlü) / Düzce",
+"id": 70
+},
+{
+"il": "Edirne",
+"ad": "Edirne Keşan",
+"adres": "Cumhuriyet Mahallesi Sanayi Cad. No:12/A Yenimuhacir / Keşan / EDİRNE",
+"id": 71
+},
+{
+"il": "Edirne",
+"ad": "Edirne Merkez",
+"adres": "Koca Sinan Mah. Atatürk Bul. No:81/1 Merkez/Edirne",
+"id": 72
+},
+{
+"il": "Edirne",
+"ad": "Edirne Uzunköprü",
+"adres": "Mescit Mah. Efe Sokak TÜVTÜRK Araç Muayene İstasyonu No:17 Uzunköprü/Edirne",
+"id": 73
+},
+{
+"il": "Elazığ",
+"ad": "Elazığ Merkez",
+"adres": "Aşağı Demirtaş Mahallesi 20504. Sokak No:3 Elazığ",
+"id": 74
+},
+{
+"il": "Erzincan",
+"ad": "Erzincan Merkez",
+"adres": "Şehit Cengiz Topel Mahallesi, İmam Rıza Caddesi, No: 29 Merkez Erzincan",
+"id": 75
+},
+{
+"il": "Erzurum",
+"ad": "Erzurum Merkez",
+"adres": "Şükrü Paşa (Yakutiye İlçesi) Çevre Yolu Bulvarı No:1 Erzurum",
+"id": 76
+},
+{
+"il": "Eskişehir",
+"ad": "Eskişehir Merkez",
+"adres": "Muttalip Emirler Mah. Sarıcakaya Yolu No: 234 Muttalip / Eskişehir",
+"id": 77
+},
+{
+"il": "Eskişehir",
+"ad": "Eskişehir Sivrihisar",
+"adres": "Kurşunlu Mah. Beypınarı Mevki No: 1 Sivrihisar / Eskişehir",
+"id": 78
+},
+{
+"il": "Gaziantep",
+"ad": "Gaziantep Islahiye",
+"adres": "Fevzi Çakmak Mah. Hatay Bulv. No: 271 İslahiye / Gaziantep",
+"id": 79
+},
+{
+"il": "Gaziantep",
+"ad": "Gaziantep Karataş",
+"adres": "Bağlarbaşı Mahallesi Oto Sanayi Bulvarı No: 58 Şahinbey / Gaziantep",
+"id": 80
+},
+{
+"il": "Gaziantep",
+"ad": "Gaziantep Merkez",
+"adres": "İncilikaya Mah. 37074 Nolu Cad. No: 48 Şehitkamil / Gaziantep",
+"id": 81
+},
+{
+"il": "Gaziantep",
+"ad": "Gaziantep Nizip",
+"adres": "İstasyon Mah. E-90 Karayolu Gaziantep Yönü No: 142 Nizip / Gaziantep",
+"id": 82
+},
+{
+"il": "Gaziantep",
+"ad": "Gaziantep Şehitkamil",
+"adres": "İncilikaya Mah 37074 Nolu Cad No: 32 Şehitkamil GAZİANTEP",
+"id": 83
+},
+{
+"il": "Giresun",
+"ad": "Giresun Görele Çavuşlu",
+"adres": "Çavuşlu Bel. Beyli Mahallesi Hafız Kazım Göral Caddesi No:15 Görele/Giresun",
+"id": 84
+},
+{
+"il": "Giresun",
+"ad": "Giresun Merkez",
+"adres": "Aksu Mah. Abacı Bükü Mevki Mehmet İzmen Cad. No: 44 Merkez / Giresun",
+"id": 85
+},
+{
+"il": "Giresun",
+"ad": "Giresun Şebinkarahisar",
+"adres": "Kavaklar Mah. Bağlar Cad. No:2/A Ş.Karahisar / GİRESUN",
+"id": 86
+},
+{
+"il": "Gümüşhane",
+"ad": "Gümüşhane Merkez",
+"adres": "Cumhuriyet Mah. İpekyolu 2. Sok. No:6 Merkez/Gümüşhane",
+"id": 87
+},
+{
+"il": "Hakkari",
+"ad": "Hakkari Merkez",
+"adres": "Sümbül Mah. Hakkari-Van Bulv. No: 420 Merkez / Hakkari",
+"id": 88
+},
+{
+"il": "Hakkari",
+"ad": "Hakkari Yüksekova",
+"adres": "Akçalı Köyü TÜVTÜRK Araç Muayene İstasyonu Apt. No: 109 Yüksekova / Hakkari",
+"id": 89
+},
+{
+"il": "Hatay",
+"ad": "Hatay Dörtyol",
+"adres": "Yeşilköy Mah. E-5 Karayolu (Çay) Caddesi No:62 Dörtyol / Hatay",
+"id": 90
+},
+{
+"il": "Hatay",
+"ad": "Hatay İskenderun",
+"adres": "Güzelçay Mah. Şehit P.Tğm.Cahit Tütüncü No:4 İskenderun / Hatay",
+"id": 91
+},
+{
+"il": "Hatay",
+"ad": "Hatay Kırıkhan",
+"adres": "Menderes Mah. Beyazıt Bestami Cad. No:1 D:1 Kırıkhan, Hatay",
+"id": 92
+},
+{
+"il": "Hatay",
+"ad": "Hatay Merkez",
+"adres": "Narlıca Mah. Süleyman Demirel Cad. No:32 Antakya / Hatay",
+"id": 93
+},
+{
+"il": "Hatay",
+"ad": "Hatay Reyhanlı",
+"adres": "Yenişehir Mah. Recep Tayip Erdoğan Cad. No: 51 Reyhanlı / Hatay",
+"id": 94
+},
+{
+"il": "Iğdır",
+"ad": "Iğdır Merkez",
+"adres": "Namık Kemal Mahallesi Ortaokul Sok. No. 51 Melekli Beldesi Merkez / IĞDIR",
+"id": 95
+},
+{
+"il": "Isparta",
+"ad": "Isparta Merkez",
+"adres": "Sanayi Mah. 104. Cad. No: 155 Merkez / Isparta",
+"id": 96
+},
+{
+"il": "Isparta",
+"ad": "Isparta Yalvaç",
+"adres": "Yağcılar Köyü Yeni Mezra Köy Bağlısı Özgüney Sok. No: 2 YALVAÇ / ISPARTA",
+"id": 97
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Çatalca",
+"adres": "Merkez Mah. Güney Girişi Cad. No: 16 Muratbey - Çatalca / İstanbul",
+"id": 98
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Dudullu",
+"adres": "Esenkent Mah. Nato Yolu Cad. No: 261 Ümraniye /İstanbul",
+"id": 99
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Esenyurt",
+"adres": "Zafer Mah. Adile Naşit Bulvarı No:35 Esenyurt / İSTANBUL",
+"id": 100
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Haraççı",
+"adres": "Haraççı Mah. Talebe Sok. No: 14 Arnavutköy / İstanbul",
+"id": 101
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Haraççı 2",
+"adres": "Haraççı Mah. Talebe Sok. No: 14 / 2 Arnavutköy İstanbul",
+"id": 102
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Mimarsinan",
+"adres": "Murat Çeşme Mahallesi, Mor Karanfil Sokak, No: 5 Bağımsız Bölüm 1, Büyükçekmece / İSTANBUL",
+"id": 103
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Onuncu Yıl",
+"adres": "Yeşilbayır Mah. Mira Cad. No:58/1 Arnavutköy / İstanbul",
+"id": 104
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Pendik",
+"adres": "Güllü Bağlar Mah. Okul Sok. No: 8 Pendik / İSTANBUL",
+"id": 105
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Samandıra",
+"adres": "Osmangazi Mah. Battalgazi Cad. No: 29 Samandıra / İSTANBUL",
+"id": 106
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Şile",
+"adres": "Balibey Mah. Çırak Sok. No: 6 Şile / İSTANBUL",
+"id": 107
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Silivri - Kavaklı",
+"adres": "Kavaklı Mah. Selanik Cad. No: 29 Silivri / İSTANBUL",
+"id": 108
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Silivri - Sinekli",
+"adres": "Mimarsinan Mah. Candarlı Sok. No: 3 Silivri / İstanbul",
+"id": 109
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Tuzla",
+"adres": "Aydınlı Mah. Mayıs Sok. No: 5 TUZLA / İSTANBUL",
+"id": 110
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Tuzla Viaport",
+"adres": "Fatih Mah. Eski Ankara Yolu Cad. No: 2 Tuzla / İSTANBUL (Viaport Alışveriş Merkezine 1,5 km uzaklıkta)",
+"id": 111
+},
+{
+"il": "İstanbul",
+"ad": "İstanbul Yüzüncü Yıl",
+"adres": "Akçaburgaz Mah. Şehit Halil İbrahim Yıldırım Çıkmazı Sok. No:3/1 Esenyurt / İstanbul",
+"id": 112
+},
+{
+"il": "İzmir",
+"ad": "İzmir Aliağa",
+"adres": "Yeni Sanayi Sitesi Kakaktepe Mevki 1248 Sok. No: 4 Samurlu Köyü Aliağa - İZMİR",
+"id": 113
+},
+{
+"il": "İzmir",
+"ad": "İzmir Bergama",
+"adres": "İslam Saray Mah. DSİ Cad. No:1 Bergama / İZMİR",
+"id": 114
+},
+{
+"il": "İzmir",
+"ad": "İzmir Bornova",
+"adres": "Evka 3 Mah. 129/23 Sok. No:7 Bornova / İZMİR",
+"id": 115
+},
+{
+"il": "İzmir",
+"ad": "İzmir Çiğli",
+"adres": "1671 Sok. No:1002 Balatçık - Çiğli / İZMİR",
+"id": 116
+},
+{
+"il": "İzmir",
+"ad": "İzmir Kemalpaşa",
+"adres": "Ören 75.yıl Cumhuriyet Mahallesi, İzmir Ankara Caddesi, No: 673 Kemalpaşa/İzmir",
+"id": 117
+},
+{
+"il": "İzmir",
+"ad": "İzmir Ödemiş",
+"adres": "Zafer Mah. 1341 Sok. No:1 Ödemiş / İZMİR",
+"id": 118
+},
+{
+"il": "İzmir",
+"ad": "İzmir Sarnıç",
+"adres": "Fatih Mah. 1203. Sok. No: 11 Sarnıç Gaziemir / İZMİR",
+"id": 119
+},
+{
+"il": "İzmir",
+"ad": "İzmir Tire",
+"adres": "Toki Mah. Toros Cad. No: 3 Tire - İZMİR",
+"id": 120
+},
+{
+"il": "İzmir",
+"ad": "İzmir Torbalı",
+"adres": "Mustafa Kemal Atatürk Mah. Aydın Cad. No: 16/1 Torbalı / İzmir",
+"id": 121
+},
+{
+"il": "Kahramanmaraş",
+"ad": "Kahramanmaraş Dulkadiroğlu",
+"adres": "İstasyon mahallesi 78042. Sokak No:3A Kahramanmaraş – Dulkadiroğlu",
+"id": 122
+},
+{
+"il": "Kahramanmaraş",
+"ad": "Kahramanmaraş Elbistan",
+"adres": "Karaelbistan Mahallesi, Kahramanmaraş Bulvarı No:109-1 46300 Elbistan / Kahramanmaraş",
+"id": 123
+},
+{
+"il": "Kahramanmaraş",
+"ad": "Kahramanmaraş Pazarcık",
+"adres": "Bahçelievler Mah. Karacaoğlan Cad. No: 6 Narlı - Pazarcık / Kahramanmaraş",
+"id": 124
+},
+{
+"il": "Karabük",
+"ad": "Karabük Merkez",
+"adres": "Çerçiler Mah. Ankara Bulv. No:7 Merkez / Karabük",
+"id": 125
+},
+{
+"il": "Karaman",
+"ad": "Karaman Merkez",
+"adres": "Piri Reis Mah. 1420 Sokak No: 5 Karaman",
+"id": 126
+},
+{
+"il": "Kars",
+"ad": "Kars Merkez",
+"adres": "Pasaçayırı Mah. Organize Sanayi Bölgesi 1. Cadde No: 14 Merkez / Kars",
+"id": 127
+},
+{
+"il": "Kastamonu",
+"ad": "Kastamonu İnebolu",
+"adres": "Yakaboyu Mahallesi Durmuş Döven Sokak No:2 İnebolu/Kastamonu",
+"id": 128
+},
+{
+"il": "Kastamonu",
+"ad": "Kastamonu Merkez",
+"adres": "Kuzeykent Mah. Meriç Sok. No:3 Merkez/ Kastamonu",
+"id": 129
+},
+{
+"il": "Kastamonu",
+"ad": "Kastamonu Tosya",
+"adres": "Yavuz Selim Mah. Yusuf Günay Cad. No:2 Tosya/Kastamonu",
+"id": 130
+},
+{
+"il": "Kayseri",
+"ad": "Kayseri Erciyes",
+"adres": "Harman Mah. Mehmet Özhaseki Bulvarı No: 1777 Develi/Kayseri",
+"id": 131
+},
+{
+"il": "Kayseri",
+"ad": "Kayseri Güneşli",
+"adres": "Gömeç Mah. Şehit Veren Cad. No: 71 Kocasinan / Kayseri",
+"id": 132
+},
+{
+"il": "Kayseri",
+"ad": "Kayseri İncesu",
+"adres": "Örensehir Mah. 3800. Bulv. No:392 İncesu/Kayseri",
+"id": 133
+},
+{
+"il": "Kilis",
+"ad": "Kilis Merkez",
+"adres": "Ekrem Çetin Mah. Islahiye Yolu Küme Evler No: 10 Merkez / KİLİS",
+"id": 134
+},
+{
+"il": "Kırıkkale",
+"ad": "Kırıkkale Merkez",
+"adres": "Aşağı Mahmutlar Mah. Samsun Yolu Fabrikalar / Kırıkkale",
+"id": 135
+},
+{
+"il": "Kırıkkale",
+"ad": "Kırıkkale Yahşihan",
+"adres": "Kılıçlar Beldesi Seyitali Mah. 376 Ada 1 Nolu Parsel No: 51 Yahşihan / Kırıkkale",
+"id": 136
+},
+{
+"il": "Kırklareli",
+"ad": "Kırklareli Lüleburgaz",
+"adres": "Güneş Mah. Çetin Yelmez Bulvar Yeni Sanayı Arkası No:39 Lüleburgaz / KIRKLARELİ",
+"id": 137
+},
+{
+"il": "Kırklareli",
+"ad": "Kırklareli Merkez",
+"adres": "Cumhuriyet Mahallesi Kofçaz Yolu Caddesi TÜVTÜRK No:33 Merkez/Kırklareli",
+"id": 138
+},
+{
+"il": "Kırşehir",
+"ad": "Kırşehir Merkez",
+"adres": "Bahçelievler Mah. Yunus Emre Bulv. No: 35 / KIRŞEHİR",
+"id": 139
+},
+{
+"il": "Kocaeli",
+"ad": "Kocaeli Gebze",
+"adres": "İnönü Mah. 1968 Sok. No: 19 Gebze / Kocaeli",
+"id": 140
+},
+{
+"il": "Kocaeli",
+"ad": "Kocaeli Gölcük",
+"adres": "Yeni Mah. Necati Cumali Cad. No:3 Gölcük / Kocaeli",
+"id": 141
+},
+{
+"il": "Kocaeli",
+"ad": "Kocaeli Köseköy",
+"adres": "Hacı Mustafa Mah. Ezgi Sok. No: 5 Kartepe \\ Kocaeli",
+"id": 142
+},
+{
+"il": "Konya",
+"ad": "Konya Akşehir",
+"adres": "İstasyon Mah. Adnan Menderes Cad. No: 50 Akşehir-Konya",
+"id": 143
+},
+{
+"il": "Konya",
+"ad": "Konya Beyşehir",
+"adres": "Hamidiye Mah.Isparta Çevre Yolu Cad. No:649 Beyşehir / Konya",
+"id": 144
+},
+{
+"il": "Konya",
+"ad": "Konya Çumra",
+"adres": "Çaybaşı Mah. 73257. Sok. No:4 Çumra / Konya",
+"id": 145
+},
+{
+"il": "Konya",
+"ad": "Konya Ereğli",
+"adres": "Ziya Gökalp Mah. Konya Ereğli Cad. No:2059 Ereğli / Konya",
+"id": 146
+},
+{
+"il": "Konya",
+"ad": "Konya Ilgın",
+"adres": "Esentepe Mah. Yeni İstanbul Cad. No:1804 Ilgın / Konya",
+"id": 147
+},
+{
+"il": "Konya",
+"ad": "Konya Karapınar",
+"adres": "Ulus Mah. Mehmet Akif Ersoy Cad. No:2/1 Karapınar / Konya",
+"id": 148
+},
+{
+"il": "Konya",
+"ad": "Konya Merkez",
+"adres": "Fevzi Çakmak Mahallesi Adana Çevreyolu Caddesi No: 77 Karatay / Konya",
+"id": 149
+},
+{
+"il": "Konya",
+"ad": "Konya Selçuklu",
+"adres": "Tömek Mahallesi Ankara Cad. No: 358 Selçuklu, Konya",
+"id": 150
+},
+{
+"il": "Konya",
+"ad": "Konya Seydişehir",
+"adres": "Alaylar 2 Mah. Bilge Kaan Cad. No:7 Seydişehir / Konya",
+"id": 151
+},
+{
+"il": "Kütahya",
+"ad": "Kütahya Gediz",
+"adres": "Umurbey Mah. 717 Sok. No: 9 Gediz / Kütahya",
+"id": 152
+},
+{
+"il": "Kütahya",
+"ad": "Kütahya Merkez",
+"adres": "100. Yıl Mah. Afyonkarahisar Karayolu Bul. TÜVTÜRK No:76 Merkez/Kütahya",
+"id": 153
+},
+{
+"il": "Kütahya",
+"ad": "Kütahya Simav",
+"adres": "Yeni Mah. Uşak Cad. No: 27 Simav / Kütahya",
+"id": 154
+},
+{
+"il": "Kütahya",
+"ad": "Kütahya Tavşanlı",
+"adres": "Merkez Mah. Menderes Cad. No: 237 Çukurköy Tavşanlı / Kütahya",
+"id": 155
+},
+{
+"il": "Malatya",
+"ad": "Malatya Merkez",
+"adres": "Çamurlu Mahallesi Fide Sok. No: 5 Battalgazi / MALATYA",
+"id": 156
+},
+{
+"il": "Manisa",
+"ad": "Manisa Akhisar",
+"adres": "Kayalıoğlu Mah. Ova Evleri Kümeevler No:35 Akhisar / Manisa",
+"id": 157
+},
+{
+"il": "Manisa",
+"ad": "Manisa Alaşehir",
+"adres": "Barış Mahallesi Denizli Kara Yolları Küme Evleri No:45 Alaşehir / MANİSA",
+"id": 158
+},
+{
+"il": "Manisa",
+"ad": "Manisa Demirci",
+"adres": "Dr. Mehmet Akarsu Mah. Nurullah Doğruel Bulv. No: 10/1 Demirci / Manisa",
+"id": 159
+},
+{
+"il": "Manisa",
+"ad": "Manisa Merkez",
+"adres": "Ahmet Bedevi Mahallesi 577 Sokak No:6 Şehzadeler/MANİSA",
+"id": 160
+},
+{
+"il": "Manisa",
+"ad": "Manisa Salihli",
+"adres": "Caferbey Mah. Asfaltaltı Sok. No:99 Salihli / Manisa",
+"id": 161
+},
+{
+"il": "Manisa",
+"ad": "Manisa Soma",
+"adres": "Cumhuriyet Mah. Emir Sok. No: 3 D: 2 Soma / Manisa",
+"id": 162
+},
+{
+"il": "Mardin",
+"ad": "Mardin Merkez",
+"adres": "İstasyon Mah. 1. Cad. No: 2 Merkez / Mardin",
+"id": 163
+},
+{
+"il": "Mardin",
+"ad": "Mardin Nusaybin",
+"adres": "E-24 Karayolu Cad. No:21 Nusaybin / Mardin",
+"id": 164
+},
+{
+"il": "Mersin",
+"ad": "Mersin Akdeniz",
+"adres": "Kazanlı Mahallesi Cumhuriyet-3 Bulvarı No:87 Akdeniz Mersin",
+"id": 165
+},
+{
+"il": "Mersin",
+"ad": "Mersin Anamur",
+"adres": "Bahçelievler Mah. Hoca Ahmet Yesevi Bulv. No: 17 Anamur / Mersin",
+"id": 166
+},
+{
+"il": "Mersin",
+"ad": "Mersin Erdemli",
+"adres": "Alata Mah. Yavuz Sultan Selim Bulv. No: 221/A Erdemli / Mersin",
+"id": 167
+},
+{
+"il": "Mersin",
+"ad": "Mersin Merkez",
+"adres": "Toroslar Mah. Atatürk 8 Bulvarı No:23/A / Mersin",
+"id": 168
+},
+{
+"il": "Mersin",
+"ad": "Mersin Mut",
+"adres": "Kültür Mah. Atatürk Bulv. No: 186/1 Mut / Mersin",
+"id": 169
+},
+{
+"il": "Mersin",
+"ad": "Mersin Silifke",
+"adres": "Yeni Mah. Malazgirt Bulv. No: 180 Silifke/ Mersin",
+"id": 170
+},
+{
+"il": "Mersin",
+"ad": "Mersin Tarsus",
+"adres": "Adnan Menderes Mahallesi İnönü Bulvarı Dış Kapı No:18 İç Kapı No:A Akdeniz /Mersin",
+"id": 171
+},
+{
+"il": "Muğla",
+"ad": "Muğla Bodrum",
+"adres": "Konacık Mahallesi Gaz Deresi Caddesi No: 18 Bodrum/Muğla",
+"id": 172
+},
+{
+"il": "Muğla",
+"ad": "Muğla Fethiye",
+"adres": "Esenköy Mahallesi, Esenköy Sol Sokak No: 657-1 Fethiye/Muğla",
+"id": 173
+},
+{
+"il": "Muğla",
+"ad": "Muğla Marmaris",
+"adres": "Çamdibi Mah. 235 Sok. No: 3 Beldibi Marmaris / Muğla",
+"id": 174
+},
+{
+"il": "Muğla",
+"ad": "Muğla Merkez",
+"adres": "Ortaköy Mahallesi No:379/1 Menteşe/Muğla",
+"id": 175
+},
+{
+"il": "Muğla",
+"ad": "Muğla Milas",
+"adres": "Emek Mah. Bodrum Bulv. No: 116 Milas / Muğla",
+"id": 176
+},
+{
+"il": "Muğla",
+"ad": "Muğla Ortaca",
+"adres": "Cumhuriyet Mahallesi 377. Sokak TÜVTÜRK Araç Muayene İstasyonu N. 15 Ortaca/Muğla",
+"id": 177
+},
+{
+"il": "Muş",
+"ad": "Muş Merkez",
+"adres": "Karaağaçlı Beldesi Çizmeburnu Mevki Bitlis Karayolu 13. Km. Karaağaçlı / Muş",
+"id": 178
+},
+{
+"il": "Nevşehir",
+"ad": "Nevşehir Merkez",
+"adres": "Bekdik Mah. Adnan Menderes Bulvarı No:29 Nevşehir/Merkez",
+"id": 179
+},
+{
+"il": "Niğde",
+"ad": "Niğde Merkez",
+"adres": "Nar Mahallesi, Kayseri Yolu Caddesi No:296 Merkez/Niğde",
+"id": 180
+},
+{
+"il": "Ordu",
+"ad": "Ordu Fatsa",
+"adres": "Dolunay Mahallesi 2. Sok. 49/A Fatsa / Ordu",
+"id": 181
+},
+{
+"il": "Ordu",
+"ad": "Ordu Merkez",
+"adres": "Karapınar Mah. Okulyanı Mevkii Küme Evleri No:4/A-4/1 Altınordu / Ordu",
+"id": 182
+},
+{
+"il": "Osmaniye",
+"ad": "Osmaniye Kadirli",
+"adres": "Şehit Halis Şişman Mah. Narlıkışla Cad. No:251 Kadirli / OSMANİYE",
+"id": 183
+},
+{
+"il": "Osmaniye",
+"ad": "Osmaniye Merkez",
+"adres": "Adnan Menderes Mahallesi Yonga Sokak No:52 Merkez/Osmaniye",
+"id": 184
+},
+{
+"il": "Rize",
+"ad": "Rize Ardeşen",
+"adres": "Fırtına Mahallesi Terzioğlu Cad. No: 5 Ardeşen Rize",
+"id": 185
+},
+{
+"il": "Rize",
+"ad": "Rize Merkez",
+"adres": "Hamidiye Mah. Yoldan Altı Mevki Gündoğdu (Hamidiye) / Rize",
+"id": 186
+},
+{
+"il": "Sakarya",
+"ad": "Sakarya Merkez",
+"adres": "Bekirpaşa Beldesi Kozluk Mah. Kozluk Cad. No: 41 Adapazarı / SAKARYA",
+"id": 187
+},
+{
+"il": "Samsun",
+"ad": "Samsun Bafra",
+"adres": "Gaziosmanpaşa Mah. İstasyon Sok. No: 23 Bafra / SAMSUN",
+"id": 188
+},
+{
+"il": "Samsun",
+"ad": "Samsun Çarşamba",
+"adres": "Kirazlık Çay Mah. 482. Sok. No: 3 Çarşamba / SAMSUN",
+"id": 189
+},
+{
+"il": "Samsun",
+"ad": "Samsun Merkez",
+"adres": "Kırıklar Mah. Ahulu Mevkii Samsun-Ankara Karayolu 17.km İlkadım/SAMSUN",
+"id": 190
+},
+{
+"il": "Samsun",
+"ad": "Samsun Vezirköprü",
+"adres": "Kuruçay Mah. İsmail Hakkı Koç Cad. No: 68 Vezirköprü / SAMSUN",
+"id": 191
+},
+{
+"il": "Şanlıurfa",
+"ad": "Şanlıurfa Akçakale",
+"adres": "Adnan Menderes Mahallesi Abdullah Gül Bulvarı No: 164 Akçakale / ŞANLIURFA",
+"id": 192
+},
+{
+"il": "Şanlıurfa",
+"ad": "Şanlıurfa Birecik",
+"adres": "Cumhuriyet Mahallesi Yeni Urfa Yolu Caddesi No:83 Birecik / Şanlıurfa",
+"id": 193
+},
+{
+"il": "Şanlıurfa",
+"ad": "Şanlıurfa Merkez",
+"adres": "Kepirli Mah. Recep Tayyip Erdoğan Bulvarı No. 430 Haliliye / ŞANLIURFA",
+"id": 194
+},
+{
+"il": "Şanlıurfa",
+"ad": "Şanlıurfa Siverek",
+"adres": "Yücelen Mahallesi Selahaddin-i Eyyubi Bulvarı No: 183 Siverek / ŞANLIURFA",
+"id": 195
+},
+{
+"il": "Şanlıurfa",
+"ad": "Şanlıurfa Viranşehir",
+"adres": "Anıt Mahallesi E 90 2 Cadde No:202 Viransehir / Şanlıurfa",
+"id": 196
+},
+{
+"il": "Siirt",
+"ad": "Siirt Merkez",
+"adres": "Veysel Karani Mah. 99 Evler Cad. No:1 SİİRT/MERKEZ",
+"id": 197
+},
+{
+"il": "Sinop",
+"ad": "Sinop Boyabat",
+"adres": "Azakçayı Mevki Camikebir Mah. Martı Sok. No: 14 Boyabat / Sinop",
+"id": 198
+},
+{
+"il": "Sinop",
+"ad": "Sinop Merkez",
+"adres": "Gelincik Mah. Yasemin Sok. No: 11 Merkez Sinop",
+"id": 199
+},
+{
+"il": "Şırnak",
+"ad": "Şırnak Cizre",
+"adres": "Yeni Mah. Cizre Cad. 31.Sok. No:193 Merkez ŞIRNAK",
+"id": 200
+},
+{
+"il": "Şırnak",
+"ad": "Şırnak Merkez",
+"adres": "Cizre Yolu 6. Km. Merkez / ŞIRNAK",
+"id": 201
+},
+{
+"il": "Sivas",
+"ad": "Sivas Gemerek",
+"adres": "Gaziosmanpaşa Mahallesi Sivas Caddesi No:301 Gemerek / SİVAS",
+"id": 202
+},
+{
+"il": "Sivas",
+"ad": "Sivas Merkez",
+"adres": "Yeşilyurt Mah. Sultanşehir Bulvarı No:190 Merkez/Sivas",
+"id": 203
+},
+{
+"il": "Sivas",
+"ad": "Sivas Suşehri",
+"adres": "Suşehri Erzincan Karayolu 7.km Bostancık köyü karşısı No:136 Suşehri / SİVAS",
+"id": 204
+},
+{
+"il": "Tekirdağ",
+"ad": "Tekirdağ Çorlu",
+"adres": "Velimeşe Organize Sanayi Bölgesi Mah. 207. Sok. No:5 Ergene / Tekirdağ",
+"id": 205
+},
+{
+"il": "Tekirdağ",
+"ad": "Tekirdağ Merkez",
+"adres": "Karadeniz Mah. Trabzon Cad. No:110 Süleymanpaşa / Tekirdağ",
+"id": 206
+},
+{
+"il": "Tokat",
+"ad": "Tokat Merkez",
+"adres": "OSB 10. Cad. No: 22/2 Merkez / Tokat",
+"id": 207
+},
+{
+"il": "Tokat",
+"ad": "Tokat Niksar",
+"adres": "Hamidiye Mah Kobi Cad. No: 6 Niksar / Tokat",
+"id": 208
+},
+{
+"il": "Tokat",
+"ad": "Tokat Turhal",
+"adres": "Meydan Mah. Kadıoğlu Sok. No:44 Turhal/Tokat",
+"id": 209
+},
+{
+"il": "Trabzon",
+"ad": "Trabzon Merkez",
+"adres": "Sanayi Mah. Ayakkabıcılar Sitesi Sok. D: 14 Merkez / TRABZON",
+"id": 210
+},
+{
+"il": "Trabzon",
+"ad": "Trabzon Of",
+"adres": "Eskipazar Mah. Kenar Küme Evleri 26/2A B Of / TRABZON",
+"id": 211
+},
+{
+"il": "Tunceli",
+"ad": "Tunceli Merkez",
+"adres": "İsmet İnönü Mah. Harçik Mevki Kümeevler No: 60/1 Merkez / Tunceli",
+"id": 212
+},
+{
+"il": "Uşak",
+"ad": "Uşak Merkez",
+"adres": "Kaşbelen Köyü (Kaşbelen Mücavir) Atatürk Bulvarı No: 418/Z01 Merkez - Uşak",
+"id": 213
+},
+{
+"il": "Van",
+"ad": "Van Erciş",
+"adres": "Yeşilova Mah. Nato Yolu Cad. 86.Sok. No: 70 Erciş / Van",
+"id": 214
+},
+{
+"il": "Van",
+"ad": "Van Merkez",
+"adres": "İskele Mahallesi Erciş Yolu Bulvarı Dış Kapı No: 205 Tuşba/Van",
+"id": 215
+},
+{
+"il": "Yalova",
+"ad": "Yalova Merkez",
+"adres": "Yalova Bursa Yolu 3. km 1. Sanayi Girişi / YALOVA",
+"id": 216
+},
+{
+"il": "Yozgat",
+"ad": "Yozgat Boğazlıyan",
+"adres": "Mevlana Mahallesi Atatürk Bulvarı No:163 BOĞAZLIYAN / YOZGAT",
+"id": 217
+},
+{
+"il": "Yozgat",
+"ad": "Yozgat Merkez",
+"adres": "Çapanoğlu Mah. Atalay Yörükoğlu Cad. No:8 YOZGAT",
+"id": 218
+},
+{
+"il": "Zonguldak",
+"ad": "Zonguldak Ereğli",
+"adres": "Elma Tepe Mah. Yarma Cami Sok. No: 59/1 Karadeniz Ereğli / Zonguldak",
+"id": 219
+},
+{
+"il": "Zonguldak",
+"ad": "Zonguldak Merkez",
+"adres": "Damarlı Mahallesi Şehit Arif Çakır Caddesi No:64 Kilimli / Zonguldak",
+"id": 220
+}
+]
+}

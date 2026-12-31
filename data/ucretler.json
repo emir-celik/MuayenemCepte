@@ -1,0 +1,10 @@
+{
+  "aciklama": "Tutarlar TL ve KDV dahildir. Yeni yılın resmî listesi yayımlanınca tutarları yazıp kesin değerini true yapın.",
+  "yillar": {
+    "2026": {"kesin": true, "agir": 4446.00, "hafif": 3288.00, "kucuk": 1674.00, "egzoz": 460.00,
+      "kaynak": "https://www.tuvturk.com.tr/hizmetlerimiz/muayene-hizmetleri/arac-muayene-fiyatlari", "kontrol": "2026-12-31"},
+    "2027": {"kesin": false, "agir": 5683.32, "hafif": 4203.05, "kucuk": 2139.87, "egzoz": 588.02,
+      "not": "2026 tutarları, Resmî Gazete'de ilan edilen %27,83 yeniden değerleme oranıyla çarpıldı.",
+      "kaynak": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261230-12.htm", "kontrol": "2026-12-31"}
+  }
+}
