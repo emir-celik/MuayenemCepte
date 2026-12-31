@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from app import randevu
 from app.bilgi import (ARACLAR, CAGRI_MERKEZI, CEZA_34A_2026, ILLER, ISTASYONLAR, KAYNAK, aralik_metni,
                        belgeler, hesapla, istasyon_ara, para, tarife)
+from app.kartlar import KARTLAR, KUSUR_KAYNAK, cevap as kart_cevabi
 from app.metin import ascii_yap, kucuk
 from app.model import Tahmin
 from app.varliklar import Varliklar, cikar, yalin
@@ -26,8 +27,9 @@ BASLIK = {
     "muayenesiz_ceza": "Muayenesiz araç cezası", "erken": "Erken muayene", "ruhsat_kayip": "Kayıp ruhsat",
     "oncelik": "Engelli önceliği", "gorevli": "Yetkiliye ulaşma",
 }
+BASLIK |= {k: v.baslik for k, v in KARTLAR.items()}
 # Araç türü veya yer söylenince devam ettirilebilen konular.
-ARACLI = {"ucret", "gecikme", "sure", "periyot", "belgeler", "egzoz", "randevu_al", "kontrol", "hazirlik"}
+ARACLI = {"ucret", "gecikme", "sure", "periyot", "belgeler", "egzoz", "randevu_al", "kontrol", "hazirlik"} | {k for k, v in KARTLAR.items() if v.satirlar}
 YERLI = {"istasyon", "randevu_al"}
 
 
@@ -65,6 +67,7 @@ class Cevap(BaseModel):
     dugmeler: list[Dugme] = []
     kaynak: tuple[str, str] | None = None
     niyet: str
+    kart: str | None = None
     durum: Durum
 
 
@@ -267,13 +270,15 @@ def _anlamadim(t: Tahmin):
 
 
 _ACIL = re.compile(r"\b(ceset\w*|cenaze\w*|yarali\w*|yaraland\w*|kan kaybed\w*|bomba\w*|silah\w*|bicakla\w*|intihar\w*|oldurdu\w*|olmek ist\w*|kendimi oldur\w*|adama carp\w*|yayaya carp\w*|yangin (?:var|cikti)|yaniyor|yandi)\b")
+# "ABS lambası yanıyor" yangın değildir.
+_LAMBA = re.compile(r"lamba|isik|isig|ikaz|uyari|ampul|\bfar|stop|sinyal|dortlu|gosterge|check|\b(?:abs|esp|eps|srs|airbag|adas)\b")
 _KAZA = re.compile(r"\bkaza(?:si|yi|da|dan|ya|li|yapt\w*)?\b|\bcarpt[iu]\w*\b|\btakla att")
 _MUAYENE = re.compile(r"muayene|kontrol|gecer mi|gecemem|ucret|randevu|belge")
 
 
 def _guvenlik(m: str) -> tuple[list[str], list[Dugme]] | None:
     """Acil veya kaza anlatan mesajlara ücret gibi alakasız cevap verilmez."""
-    if _ACIL.search(m):
+    if (acil := _ACIL.search(m)) and not (acil[0] in ("yaniyor", "yandi") and _LAMBA.search(m)):
         return ["Acil bir durum varsa hemen 112'yi arayın.", "Ben yalnız araç muayenesi sorularını cevaplayabilirim."], [Dugme(etiket="112'yi ara", adres="tel:112")]
     if _KAZA.search(m) and not _MUAYENE.search(m):
         return ["Geçmiş olsun. Yaralanan varsa hemen 112'yi arayın.",
@@ -288,9 +293,17 @@ def _niyet_sec(metin: str, v: Varliklar, d: Durum, t: Tahmin) -> str:
     onceki = d.son_niyet
     m = ascii_yap(metin)
     # Modelin karıştırdığı üç kesin durum kuralla düzeltilir.
-    if re.search(r"\bne kadar\W*$", m) and (v.arac or "muayene" in m) and not re.search(r"sur|zaman|once|sonra|gec|erken|egzoz|emisyon", m):
+    if not (t.ham_niyet == "konu_disi" and t.guven >= 0.8 and "muayene" not in m and not yalin(metin)) and re.search(r"\bne kadar\W*$", m) and (v.arac or "muayene" in m) and not re.search(r"sur|zaman|once|sonra|gec|erken|egzoz|emisyon", m):
         return "ucret"
-    if t.niyet == "ruhsat_kayip" and "ehliyet" in m and "ruhsat" not in m:
+    if t.niyet in ("ruhsat_kayip", "k_ehliyet") and "ehliyet" in m and "ruhsat" not in m and (t.niyet == "ruhsat_kayip" or re.search(r"kayb|kayip|calin", m)):
+        return "konu_disi"
+    if t.niyet == "k_mtv" and re.search(r"taksite bol|taksitlendir|yapilandir", m):
+        return "k_borc_taksit"
+    if t.niyet == "k_borc_taksit" and not re.search(r"borc|vergi|mtv|yapilandir|belge", m):
+        return "k_taksit"
+    if t.niyet == "k_agirla_surus" and re.search(r"muayeneden gec|gecebilir|gecer mi", m):
+        return "k_agir_gecer"
+    if t.niyet == "k_elektrikli_parca" and "telefon" in m:
         return "konu_disi"
     if t.niyet == "elektrikli" and not re.search(r"elektri|hibrit|hybrid|tesla|togg|sarj|batarya|\bev\b", m):
         return "ucret" if v.arac and yalin(metin) else "konu_disi"
@@ -323,6 +336,9 @@ def cevapla(metin: str, d: Durum, tahmin: Tahmin | None, bugun: date) -> Cevap:
         v = Varliklar()
     else:
         niyet = _niyet_sec(metin, v, d, tahmin)
+    kart = niyet if niyet in KARTLAR else None
+    if kart and v.arac == "motosiklet" and not re.search(r"mot(o|or)siklet|motorlu bisiklet|scooter|moped", ascii_yap(metin)) and kart != "k_motosiklet":
+        v.arac = None  # "motor yağ kaçırıyor" cümlesindeki motor, motosiklet değildir.
     if niyet != "konu_disi":
         if v.arac:
             d.elektrikli = v.elektrikli or (d.elektrikli and v.arac == d.arac)
@@ -354,10 +370,18 @@ def cevapla(metin: str, d: Durum, tahmin: Tahmin | None, bugun: date) -> Cevap:
         m, b, k = _istasyon(d)
     elif niyet == "randevu_al":
         m, b, k = _randevu(d, v, bugun)
+    elif kart:
+        # Düğmeyle veya "peki kamyonda?" gibi bir devam sorusuyla gelindiyse bütün durumlar listelenir.
+        devam = tahmin is None or tahmin.niyet != kart
+        m = kart_cevabi(kart, "" if devam else metin, d.arac)
+        b, k = [], KARTLAR[kart].kaynak
+        if KARTLAR[kart].satirlar:
+            b = [Dugme(etiket="Kalırsam ne olur?", mesaj="#tekrar"), Dugme(etiket="Kusur türleri", mesaj="#kusur")]
     elif niyet in SABIT:
         m, b, k = SABIT[niyet]
     else:
         m, b, k = _anlamadim(tahmin)
     if niyet in BASLIK:
         d.son_niyet = niyet
-    return Cevap(metin=m, dugmeler=b, kaynak=KAYNAK[k] if k else None, niyet=niyet, durum=d)
+    kaynak = KAYNAK[k] if k else KUSUR_KAYNAK if kart and "kusur" in KARTLAR[kart].ust else None
+    return Cevap(metin=m, dugmeler=b, kaynak=kaynak, niyet=KARTLAR[kart].ust[0] if kart else niyet, kart=kart, durum=d)

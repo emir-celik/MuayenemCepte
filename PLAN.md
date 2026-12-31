@@ -35,6 +35,7 @@ uyarıları kaldırıldı; site başkalarına açılırsa `DEMO_UYARI=1` ile ger
 1. Metin düzeltilir, `app/model.py` içindeki kendi eğittiğimiz model niyeti bulur.
 2. `app/varliklar.py` araç türü, il, tarih, gecikme ayı gibi bilgileri kurallarla çıkarır.
 3. `app/asistan.py` cevabı `app/bilgi.py` içindeki kaynaklı bilgilerden kurar.
+   Belirli sorulara `app/kartlar.py` ilk cümlede net cevap verir; kusur derecesini Bakanlık tablosundan (`data/kusurlar.json`) okur.
 4. Eksik bilgi varsa sorar. Konuşmadaki araç türü ve il hatırlanır.
 5. Güven eşiğin altındaysa tahmin etmez; konu önerir ve resmî çağrı merkezini gösterir.
 
@@ -42,8 +43,8 @@ Cevap metnini model yazmaz. Bu yüzden ücret veya süre uyduramaz.
 
 ## Veri
 
-- Alan soruları: bu proje için yazıldı (`egitim/ornekler.py`).
-- Konu dışı cümleler: Amazon MASSIVE, tr-TR (CC BY 4.0).
+- Alan soruları: bu proje için yazıldı (`egitim/ornekler.py`, `egitim/kart_ornekler.py`).
+- Konu dışı cümleler: Amazon MASSIVE, tr-TR (CC BY 4.0) ve WebFAQ'daki muayeneyle ilgisiz araç soruları (CC BY 4.0).
 - Sınav seti eğitimden ayrı yazıldı; resmî soru-cevap sayfasındaki soruları da içerir.
 - Temel model: BERTurk ailesi (dbmdz, MIT).
 

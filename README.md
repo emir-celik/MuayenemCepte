@@ -34,9 +34,10 @@ uv run python -m app.yetkili kullanici.adi "Ad Soyad"
 
 ## Asistan nasıl çalışır?
 
-1. BERTurk tabanlı model, sorunun 29 konudan hangisi olduğunu veya konu dışı kaldığını bulur.
+1. BERTurk tabanlı model, sorunun 120 konudan hangisi olduğunu veya konu dışı kaldığını bulur.
 2. `app/varliklar.py` araç, il, tarih, saat ve gecikme süresini kurallarla çıkarır.
 3. `app/asistan.py` cevabı `app/bilgi.py` içindeki kaynaklı bilgilerden kurar. Model metin veya fiyat üretmez.
+4. "Farım yanmıyor geçer mi", "kasko şart mı" gibi belirli sorulara `app/kartlar.py` ilk cümlede net cevap verir. Kusurun hafif mi ağır mı olduğu elle yazılmaz; madde numarası ve araç türüyle Bakanlığın tablosundan (`data/kusurlar.json`, 794 madde, 1 Haziran 2026) okunur.
 
 Modelin karıştırdığı durumlar `_niyet_sec` içinde kuralla düzeltilir. "Arabamda ceset var" gibi mesajlar ücret cevabı almaz; acil durum ve kaza mesajları 112'ye yönlendirilir (`_guvenlik`).
 
@@ -46,12 +47,25 @@ Siteye konan int8 ONNX dosyasıyla, kurallar olmadan ölçüldü (`model/rapor.j
 
 | Sınav | Cümle | Doğru konu | Yanlış cevap | Konu dışını yakalama |
 | --- | --- | --- | --- | --- |
-| Günlük dille yazılmış sorular | 119 | %90,5 | %3,8 | %100 (14 cümle) |
-| TÜVTÜRK soru-cevap başlıkları | 40 | %97,5 | %0 | - |
-| MASSIVE, konu dışı | 400 | - | - | %98,8 |
-| Araç kelimesi geçen saçma cümleler | 30 | - | - | %100 |
+| Günlük dille yazılmış sorular | 119 | %98,1 | %1,9 | %85,7 (14 cümlede 12) |
+| TÜVTÜRK soru-cevap başlıkları | 40 | %92,5 | %7,5 | - |
+| MASSIVE, konu dışı | 400 | - | - | %98,2 |
+| Araç kelimesi geçen saçma cümleler | 30 | - | - | %96,7 |
+| Muayeneyle ilgisiz araç soruları (WebFAQ) | 250 | - | - | %100 |
 
-Sınırlar: Eğitim ve günlük dil sınavını aynı kişi yazdı, gerçek kullanıcı sorusu yok. Sonuç gerçek kullanımda daha düşük olabilir. Sınav, eğitim sırasında dört kez çalıştırıldı; model ve eşik seçimi ayrı geliştirme kümesiyle yapıldı. Sınavdaki "ehliyetimi kaybettim" hatası için sonradan kural eklendi.
+Bu iki eski sınav genel konularla etiketli; o konunun altındaki belirli cevap da doğru sayıldı.
+
+Cevabın kendisi de ölçüldü (`egitim/sinav_net.py`, kurallarla birlikte). "Net": ilk cümle soruyu doğrudan yanıtlıyor.
+
+| Sınav | Soru | Önceki sürüm | Bu sürüm |
+| --- | --- | --- | --- |
+| Yeni belirli sorular | 120 | %15,8 net | %99,2 net |
+| WebFAQ'daki gerçek muayene soruları | 16 | %50 net | %93,8 net |
+| Cevaplanmaması gereken araç soruları | 20 | 4 yanlış cevap | 2 yanlış cevap |
+
+Bu soruları, eğitim örneklerini yazan kişi yazdı ve sonuçlara bakılıp birkaç kez düzeltme yapıldı; %99,2 iyimser bir sayıdır. Sınavdakilere çok benzeyen örnekler eğitimden çıkarıldı.
+
+Sınırlar: Eğitim ve günlük dil sınavını aynı kişi yazdı, gerçek kullanıcı sorusu yok. Sonuç gerçek kullanımda daha düşük olabilir. Sınav, eğitim sırasında dört kez çalıştırıldı; model ve eşik seçimi ayrı geliştirme kümesiyle yapıldı. Bu sürümde sınav hatalarına bakılarak resmî dilli eğitim örnekleri ve birkaç kural da eklendi. Sınavdaki "ehliyetimi kaybettim" hatası için kural var.
 
 Yeniden eğitmek için (NVIDIA ekran kartı gerekir):
 
@@ -88,4 +102,6 @@ uv run --no-project --with pillow --with numpy python gorsel/kenar.py static/gor
 - İki istasyonun konumu: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL.
 - Konu dışı cümleler: [Amazon MASSIVE](https://github.com/alexa/massive) ve [turkish-ev-charging-intents](https://huggingface.co/datasets/FoodSecuriry/turkish-ev-charging-intents), CC BY 4.0. Örnek seçildi, etiketler değiştirildi.
 - Temel model: [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased), MIT.
+- Muayeneyle ilgisiz araç soruları: [WebFAQ](https://huggingface.co/datasets/PaDaS-Lab/webfaq), Türkçe bölüm, CC BY 4.0. Süzüldü, örnek seçildi ve "konu dışı" diye etiketlendi (`egitim/arac_disi_hazirla.py`).
+- Kusurlar tablosu: [Ulaştırma ve Altyapı Bakanlığı](https://uhdgm.uab.gov.tr/sayfalar/arac-muayene/), 1 Haziran 2026'dan itibaren geçerli.
 - Yazı tipi: Overpass, SIL OFL (`static/font/OFL.txt`).

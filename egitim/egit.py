@@ -15,12 +15,12 @@ from sklearn.metrics import confusion_matrix, f1_score
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
 from egitim.tasma import tasmaz_yap
-from egitim.veri import kumeler
+from egitim.veri import kabul, kumeler
 
 KOK = Path(__file__).resolve().parent.parent
 CIKTI = KOK / "model"
 # distilbert-base-turkish-cased de denendi: geliştirme kümesinde 0,884, bu model 0,963.
-ADAYLAR = {"dbmdz/bert-base-turkish-cased": 5}
+ADAYLAR = {"dbmdz/bert-base-turkish-cased": 6}
 UZUNLUK = 48
 
 
@@ -69,7 +69,7 @@ def egit(ad, egitim, etiketler, tur, parti=32, hiz=4e-5):
 
 
 def dogruluk(p, kume, etiketler):
-    return float(np.mean([etiketler[i] == n for i, (_, n) in zip(p.argmax(1), kume)]))
+    return float(np.mean([kabul(etiketler[i], n) for i, (_, n) in zip(p.argmax(1), kume)]))
 
 
 def esik_sec(p_alan, alan, p_disi, etiketler):
@@ -77,8 +77,8 @@ def esik_sec(p_alan, alan, p_disi, etiketler):
     d = etiketler.index("konu_disi")
     en_iyi = (-1.0, 0.5)
     for e in np.arange(0.30, 0.91, 0.02):
-        kabul = (p_alan.max(1) >= e)
-        dogru = np.mean([k and etiketler[i] == n for k, i, (_, n) in zip(kabul, p_alan.argmax(1), alan) if n != "konu_disi"])
+        ustunde = (p_alan.max(1) >= e)
+        dogru = np.mean([k and kabul(etiketler[i], n) for k, i, (_, n) in zip(ustunde, p_alan.argmax(1), alan) if n != "konu_disi"])
         red = np.mean((p_disi.max(1) < e) | (p_disi.argmax(1) == d))
         en_iyi = max(en_iyi, (float(dogru + red) / 2, float(e)))
     return round(en_iyi[1], 2)
@@ -124,6 +124,7 @@ def main():
     onnx_yaz(model, tok, etiketler, esik)
 
     # Sınav, sitede çalışacak küçültülmüş dosyayla ve yalnız seçilen modelle yapılır.
+    from app.kartlar import KARTLAR
     from app.model import NiyetModeli
     m = NiyetModeli()
     rapor = {"temel_model": ad, "esik": esik, "egitim_cumlesi": len(egitim), "niyet_sayisi": len(etiketler), "sinav": {}}
@@ -134,14 +135,14 @@ def main():
         disi = [(x, n) for x, (_, n) in zip(t, kume) if n == "konu_disi"]
         s = {"cumle": len(kume)}
         if alan:
-            s["alan_ici_dogruluk"] = round(np.mean([x.ham_niyet == n for x, n in alan]), 3)
-            s["macro_f1"] = round(f1_score([n for _, n in alan], [x.ham_niyet for x, _ in alan], average="macro", zero_division=0, labels=sorted({n for _, n in alan})), 3)
-            s["esik_ustu_yanlis_cevap"] = round(np.mean([x.niyet not in (n, "konu_disi") for x, n in alan]), 3)
+            s["alan_ici_dogruluk"] = round(np.mean([kabul(x.ham_niyet, n) for x, n in alan]), 3)
+            s["macro_f1"] = round(f1_score([n for _, n in alan], [n if kabul(x.ham_niyet, n) else KARTLAR[x.ham_niyet].ust[0] if x.ham_niyet in KARTLAR else x.ham_niyet for x, n in alan], average="macro", zero_division=0, labels=sorted({n for _, n in alan})), 3)
+            s["esik_ustu_yanlis_cevap"] = round(np.mean([x.niyet != "konu_disi" and not kabul(x.niyet, n) for x, n in alan]), 3)
             s["cevapsiz"] = round(np.mean([x.niyet == "konu_disi" for x, _ in alan]), 3)
         if disi:
             s["konu_disi_yakalama"] = round(np.mean([x.niyet == "konu_disi" for x, _ in disi]), 3)
         rapor["sinav"][k] = s
-        hatalar += [f"{k}: {c} | beklenen {n} | {x.ham_niyet} {x.guven:.2f}" for x, (c, n) in zip(t, kume) if x.ham_niyet != n]
+        hatalar += [f"{k}: {c} | beklenen {n} | {x.ham_niyet} {x.guven:.2f}" for x, (c, n) in zip(t, kume) if not kabul(x.ham_niyet, n)]
     (CIKTI / "rapor.json").write_text(json.dumps(rapor, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(rapor, ensure_ascii=False, indent=1))
     print(f"dosya {(CIKTI / 'niyet.onnx').stat().st_size / 1e6:.0f} MB\nHATALAR ({len(hatalar)})", *hatalar[:45], sep="\n")
