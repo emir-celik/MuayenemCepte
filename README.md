@@ -1,0 +1,73 @@
+# MuayeneYolu
+
+Türkiye'deki araç muayenesi için ücret hesabı, belge listesi, istasyon arama, üyelikli randevu ve kendi eğitilen Türkçe asistan. Bağımsız bir demo projedir. TÜVTÜRK veya bir kamu kurumuyla bağlantısı yoktur ve gerçek randevu almaz.
+
+Ücretli model, API veya servis kullanmaz. Asistan işlemcide çalışır; bu bilgisayarda bir soru yaklaşık 6 ms sürdü.
+
+## Çalıştırma
+
+Gerekenler: [uv](https://docs.astral.sh/uv/), Docker ve Git LFS.
+
+```powershell
+docker compose up -d --wait
+uv sync
+uv run uvicorn app.main:app --port 8000
+```
+
+Site: http://127.0.0.1:8000. Test: `uv run pytest` (ayrı `muayene_test` veritabanını kullanır).
+
+## Asistan nasıl çalışır?
+
+1. BERTurk tabanlı model, sorunun 29 konudan hangisi olduğunu veya konu dışı kaldığını bulur.
+2. `app/varliklar.py` araç, il, tarih, saat ve gecikme süresini kurallarla çıkarır.
+3. `app/asistan.py` cevabı `app/bilgi.py` içindeki kaynaklı bilgilerden kurar. Model metin veya fiyat üretmez.
+
+Modelin karıştırdığı durumlar `_niyet_sec` içinde kuralla düzeltilir. "Arabamda ceset var" gibi mesajlar ücret cevabı almaz; acil durum ve kaza mesajları 112'ye yönlendirilir (`_guvenlik`).
+
+## Ölçüm
+
+Siteye konan int8 ONNX dosyasıyla, kurallar olmadan ölçüldü (`model/rapor.json`):
+
+| Sınav | Cümle | Doğru konu | Yanlış cevap | Konu dışını yakalama |
+| --- | --- | --- | --- | --- |
+| Günlük dille yazılmış sorular | 119 | %89,5 | %2,9 | %100 (14 cümle) |
+| TÜVTÜRK soru-cevap başlıkları | 40 | %97,5 | %0 | - |
+| MASSIVE, konu dışı | 400 | - | - | %99,0 |
+| Araç kelimesi geçen saçma cümleler | 30 | - | - | %100 |
+
+Sınırlar: Eğitim ve günlük dil sınavını aynı kişi yazdı, gerçek kullanıcı sorusu yok. Sonuç gerçek kullanımda daha düşük olabilir. Sınav, eğitim sırasında dört kez çalıştırıldı; model ve eşik seçimi ayrı geliştirme kümesiyle yapıldı. Sınavdaki "ehliyetimi kaybettim" hatası için sonradan kural eklendi.
+
+Yeniden eğitmek için (NVIDIA ekran kartı gerekir):
+
+```powershell
+uv sync --group egitim
+uv run python -m egitim.egit
+```
+
+## Bilgiler ve güncelleme
+
+- Ücretler: `data/ucretler.json`. **2027 tutarları resmî liste değildir**, %27,83 yeniden değerleme oranıyla hesaplandı. Resmî liste çıkınca tutarları yazıp `kesin` değerini `true` yapın.
+- Dinî bayramlar yalnız 2027 için girildi: `app/randevu.py`.
+- 220 istasyon: `data/istasyonlar.json`, kontrol 31.12.2026.
+- "Yaklaşık süre" değerleri basın ve sigorta sitelerinden derlendi, resmî değildir.
+
+## Yayına almadan önce
+
+Varsayılan veritabanı şifresi yalnız yerel kullanım içindir; `DATABASE_URL` tanımlayın. Hız sınırı tek sunucu belleğinde tutulur; ters vekil arkasında gerçek istemci adresini iletin. Randevular istasyon takvimine bağlı değildir ve istasyona iletilmez. Siteyi başkaları görecekse `DEMO_UYARI=1` tanımlayın; sayfa altında ve randevu onayında bunu yazar. E-posta servisi olmadığı için adres doğrulama ve şifre sıfırlama yoktur. Site HTTPS arkasında çalışmalı; çerez ancak o zaman `Secure` olur.
+
+## Görseller
+
+`static/gorsel/` içindeki 3B görseller bu proje için Blender 5.3 ile üretildi, dışarıdan görsel alınmadı:
+
+```powershell
+blender -b --factory-startup -P gorsel/uret.py
+uv run --no-project --with pillow --with numpy python gorsel/kenar.py static/gorsel/arac-otomobil.webp
+```
+
+`kenar.py` yalnız yeni üretilen dosyalara bir kez uygulanır.
+
+## Lisans ve atıf
+
+- Konu dışı cümleler: [Amazon MASSIVE](https://github.com/alexa/massive) ve [turkish-ev-charging-intents](https://huggingface.co/datasets/FoodSecuriry/turkish-ev-charging-intents), CC BY 4.0. Örnek seçildi, etiketler değiştirildi.
+- Temel model: [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased), MIT.
+- Yazı tipi: Overpass, SIL OFL (`static/font/OFL.txt`).
