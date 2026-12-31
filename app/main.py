@@ -3,20 +3,20 @@ import os
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
-from datetime import date, timedelta
+from datetime import date, time as saat_turu, timedelta
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHata
 
-from app import araclarim, asistan, bilgi, plaka, randevu, uyelik, yetkili
+from app import araclarim, asistan, bilgi, plaka, randevu, takvim, uyelik, yetkili
 from app.db import baglan, hazirla
 from app.hata import KullaniciHatasi
 from app.model import model
@@ -269,7 +269,18 @@ def api_tarih(arac: Annotated[str, Query(max_length=20)], gun: date | None = Non
         return JSONResponse({"hata": "Son muayene tarihi bugünden sonra olamaz."}, 400)
     sonraki = bilgi.sonraki_muayene(arac, son=gun)
     ay = bilgi.geciken_ay(sonraki, max(bugun, _muayene_gunu())) if sonraki < bugun else 0
-    return {"tarih": f"{sonraki:%d.%m.%Y}", "gecikme": min(ay, 600), "kalan_gun": (sonraki - bugun).days}
+    return {"tarih": f"{sonraki:%d.%m.%Y}", "iso": sonraki.isoformat(), "gecikme": min(ay, 600), "kalan_gun": (sonraki - bugun).days}
+
+
+@app.get("/takvim.ics")
+def takvim_dosyasi(ad: Literal["muayene", "sigorta", "egzoz", "randevu"], gun: date, saat: saat_turu | None = None, istasyon: int | None = None):
+    """Telefonun takvimine eklenecek hatırlatma. Plaka veya üye bilgisi taşımaz."""
+    if not bilgi.bugun() <= gun <= bilgi.bugun() + timedelta(days=366 * 4):
+        raise HTTPException(400)
+    if ad == "randevu" and (saat is None or istasyon not in bilgi.ISTASYONLAR):
+        raise HTTPException(400)
+    govde = takvim.dosya(ad, gun, saat if ad == "randevu" else None, istasyon if ad == "randevu" else None)
+    return Response(govde, media_type="text/calendar; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="{ad}-{gun}.ics"'})
 
 
 @app.get("/api/belgeler")
@@ -551,4 +562,4 @@ def api_sohbet(istek: Request, m: Mesaj) -> asistan.Cevap:
         raise HTTPException(400)
     # "#ucret" gibi mesajlar konu düğmelerinden gelir, modele sorulmaz.
     t = None if metin.startswith("#") and metin[1:] in asistan.BASLIK else model().tahmin(metin)
-    return asistan.cevapla(metin, m.durum, t, bilgi.bugun())
+    return asistan.cevapla(metin, m.durum, t, bilgi.bugun(), model().tahmin)

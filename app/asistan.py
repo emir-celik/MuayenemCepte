@@ -4,6 +4,7 @@ Model yalnız niyeti seçer. Sayılar ve kurallar burada hesaplanır, uydurulmaz
 """
 
 import re
+from collections.abc import Callable
 from datetime import date
 
 from pydantic import BaseModel, Field
@@ -15,6 +16,7 @@ from app.kartlar import KARTLAR, KUSUR_KAYNAK, cevap as kart_cevabi
 from app.metin import ascii_yap, kucuk
 from app.model import Tahmin
 from app.varliklar import Varliklar, cikar, yalin
+from app.yan import YAN, yabanci_dil
 
 GENEL_ARAC = ("otomobil", "motosiklet", "kamyonet", "kamyon")
 BASLIK = {
@@ -68,6 +70,7 @@ class Cevap(BaseModel):
     kaynak: tuple[str, str] | None = None
     niyet: str
     kart: str | None = None
+    konu: str | None = None  # Yan konu ("y_kimsin"), "guvenlik" veya birlikte cevaplanan iki konu ("ucret+sure")
     durum: Durum
 
 
@@ -225,7 +228,7 @@ SABIT: dict[str, tuple[list[str], list[Dugme], str | None]] = {
                "Aynı gün yapılan iptal karta iade edilir. Sonraki günlerde bankanıza başvurursunuz."], [Dugme(etiket="Ücretler", mesaj="Muayene ücreti ne kadar?")], "sss"),
     "borc": (["Vergi borcu, trafik cezası, kaçak geçiş cezası varsa veya trafik sigortası geçerli değilse muayene yapılmaz.",
               "Ocak ve temmuzda o dönemin MTV'si ayın son gününe kadar borç sayılmaz.",
-              "Taksitlendirip ödediğiniz borç sistemde görünmez. Yine görünürse vergi dairesinden fenni muayene izin belgesi istenir.",
+              "Borcunuzu taksitlendirip taksitleri aksatmazsanız vergi dairesinin vereceği fenni muayene izin belgesiyle muayene olabilirsiniz. 3 Aralık 2026 tebliği için son başvuru 5 Şubat 2027.",
               "Kasko resmî belge listesinde yer almıyor; istenen, zorunlu trafik sigortasıdır."], [], "sss"),
     "baskasi": (["Ruhsat sahibinin gelmesi şart değil. Aracı başka biri de götürebilir; kendi kimliğini yanına alsın.",
                  "Bir kişi, bir takvim ayında kendisine ait olmayan bir şahıs aracı için ek belge göstermeden muayene yaptırabilir. Daha fazlası için yetki yazısı veya vekâletname istenebilir.",
@@ -261,23 +264,55 @@ SABIT: dict[str, tuple[list[str], list[Dugme], str | None]] = {
 }
 
 
+def _disi(niyet: str) -> bool:
+    return niyet == "konu_disi" or niyet in YAN
+
+
+def _yan(konu: str, d: Durum) -> Cevap:
+    metin, dugme, kaynak = YAN[konu]
+    return Cevap(metin=list(metin), kaynak=KAYNAK[kaynak] if kaynak else None, niyet="konu_disi", konu=konu, durum=d,
+                 dugmeler=[Dugme(etiket=e, adres=a) if a.startswith(("/", "tel:")) else Dugme(etiket=e, mesaj=a) for e, a in dugme])
+
+
 def _anlamadim(t: Tahmin):
-    aday = [a for a in t.adaylar if a in BASLIK] if t.ham_niyet != "konu_disi" else []
+    aday = [a for a in t.adaylar if a in BASLIK] if not _disi(t.ham_niyet) else []
     if aday:
         return ["Tam emin olamadım. Bunlardan birini mi soruyorsunuz?"], [Dugme(etiket=BASLIK[a], mesaj="#" + a) for a in aday], None
     return ["Bunu muayeneyle ilgili bir soru olarak anlayamadım.", "Ücret, belge, süre, istasyon, randevu veya muayene sonucu hakkında sorabilirsiniz."], [
         Dugme(etiket=BASLIK[k], mesaj="#" + k) for k in ("ucret", "belgeler", "sure", "tekrar")], None
 
 
-_ACIL = re.compile(r"\b(ceset\w*|cenaze\w*|yarali\w*|yaraland\w*|kan kaybed\w*|bomba\w*|silah\w*|bicakla\w*|intihar\w*|oldurdu\w*|olmek ist\w*|kendimi oldur\w*|adama carp\w*|yayaya carp\w*|yangin (?:var|cikti)|yaniyor|yandi)\b")
+_ACIL = re.compile(r"\b(ceset\w*|cenaze\w*|yarali\w*|yaraland\w*|kan kaybed\w*|bomba\w*|silah\w*|bicakla\w*|intihar\w*|oldurdu\w*|olmek ist\w*|kendimi oldur\w*|adama carp\w*|yayaya carp\w*|yangin (?:var|cikti)|alev aldi|yaniyor|yandi)\b")
 # "ABS lambası yanıyor" yangın değildir.
 _LAMBA = re.compile(r"lamba|isik|isig|ikaz|uyari|ampul|\bfar|stop|sinyal|dortlu|gosterge|check|\b(?:abs|esp|eps|srs|airbag|adas)\b")
 _KAZA = re.compile(r"\bkaza(?:si|yi|da|dan|ya|li|yapt\w*)?\b|\bcarpt[iu]\w*\b|\btakla att")
 _MUAYENE = re.compile(r"muayene|kontrol|gecer mi|gecemem|ucret|randevu|belge")
 
 
+_CAN = re.compile(r"canima kiy|yasamak istemiyorum|yasama\w* (?:bir )?anlami (?:yok|kalmadi)|kendime zarar|\bintihar|kendimi oldur|\bolmek ist")
+_SIDDET = re.compile(r"\b(?:dovuyor|dovdu|siddet gor|tehdit ediyor|takip ediyor beni)")
+_FREN = re.compile(r"\bfren\w*\b.*\b(?:tutmuyor|bosal|patladi|gitti)")
+_SEYIR = re.compile(r"yokus|gidiyorum|yoldayim|duramiyorum|otoyolday|su an|suan")
+_ALKOL = re.compile(r"\b(?:alkollu\w*|sarhos\w*|ickili\w*|uyusturucu\w*)\b|\b(?:icki|raki|bira|sarap|alkol)\w* (?:ictim|aldim)|\bictim\b.*\b(?:araba|arac|muayene|direksiyon)")
+_KILITLI = re.compile(r"\b(?:cocuk|cocug|bebe[kg]|kedi|kope[kg])\w*\b.*\bkilitli|\bkilitli.*\b(?:cocuk|cocug|bebe[kg])")
+
+
 def _guvenlik(m: str) -> tuple[list[str], list[Dugme]] | None:
     """Acil veya kaza anlatan mesajlara ücret gibi alakasız cevap verilmez."""
+    ara = [Dugme(etiket="112'yi ara", adres="tel:112")]
+    if _CAN.search(m):
+        return ["Bunu yazdığınız iyi oldu. Kendinize zarar verme ihtimaliniz varsa hemen 112'yi arayın ve yalnız kalmayın.",
+                "Güvendiğiniz birine şimdi haber verin. Ben bir araç muayenesi asistanıyım; bu konuda size insanlar yardım edebilir."], ara
+    if _SIDDET.search(m):
+        return ["Tehlikedeyseniz hemen 112'yi arayın.", "Sosyal destek için ALO 183 yedi gün yirmi dört saat açıktır."], ara + [Dugme(etiket="183'ü ara", adres="tel:183")]
+    if _FREN.search(m) and _SEYIR.search(m):
+        return ["Dörtlüleri yakın, vitesi kademeli küçültün, el frenini yavaş yavaş çekin ve boş bir yere yanaşın. Durunca 112'yi arayın.",
+                "Fren tamir edilmeden aracı sürmeyin; muayeneye de çekiciyle tamirden sonra götürün."], ara
+    if _KILITLI.search(m):
+        return ["Hemen 112'yi arayın; kapalı araç dakikalar içinde tehlikeli biçimde ısınabilir.", "Yardım gelene kadar yanından ayrılmayın."], ara
+    if _ALKOL.search(m):
+        return ["Alkollüyken araç kullanmayın; muayeneye de getirmeyin.", "Ruhsat sahibinin gelmesi şart değil: aracı ehliyeti olan ayık biri götürebilir ya da randevunuzu değiştirebilirsiniz."], [
+            Dugme(etiket="Randevumu değiştir", adres="/hesabim")]
     if (acil := _ACIL.search(m)) and not (acil[0] in ("yaniyor", "yandi") and _LAMBA.search(m)):
         return ["Acil bir durum varsa hemen 112'yi arayın.", "Ben yalnız araç muayenesi sorularını cevaplayabilirim."], [Dugme(etiket="112'yi ara", adres="tel:112")]
     if _KAZA.search(m) and not _MUAYENE.search(m):
@@ -287,13 +322,30 @@ def _guvenlik(m: str) -> tuple[list[str], list[Dugme]] | None:
     return None
 
 
+_PLAKA_SOR = re.compile(r"\b\d{2} ?[a-z]{1,3} ?\d{2,5}\b.*\b(?:kim(?:in|e|dir)?|sahib\w*)\b|plaka\w*\b.*\b(?:sahib\w*|kimin|kime ait|telefon\w*|adres\w*)\b|\b(?:araba|arac)\w* kimin\b")
+
+
 def _niyet_sec(metin: str, v: Varliklar, d: Durum, t: Tahmin) -> str:
     """Kısa bir devam cevabını ("motosiklet", "3 ay", "Manisa") önceki konuya bağlar."""
     kelime = len(metin.split())
     onceki = d.son_niyet
     m = ascii_yap(metin)
+    if m.strip(" ?.!") in ("muayene", "arac muayene", "arac muayenesi"):
+        return "selam"
+    if m.strip(" ?.!") in ("evet", "hayir", "olur", "olmaz", "devam", "devam et"):
+        return "konu_disi"
+    if _PLAKA_SOR.search(m) and "muayene" not in m:
+        return "y_plaka"
+    if re.search(r"\b(?:fikra|espri)\b|\bsaka yap", m):
+        return "y_sohbet"
+    if t.niyet == "k_ceza_borcu" and "muayene" not in m and re.search(r"yedim|ne kadar|kac (?:para|lira|tl)|itiraz|bakiye|sorgula", m):
+        return "y_trafik"
+    if t.niyet == "y_trafik" and "gecikme" in m:
+        return "gecikme"
+    if t.niyet == "y_ehliyet" and re.search(r"ruhsat|muayene", m):
+        return "k_ehliyet"
     # Modelin karıştırdığı üç kesin durum kuralla düzeltilir.
-    if not (t.ham_niyet == "konu_disi" and t.guven >= 0.8 and "muayene" not in m and not yalin(metin)) and re.search(r"\bne kadar\W*$", m) and (v.arac or "muayene" in m) and not re.search(r"sur|zaman|once|sonra|gec|erken|egzoz|emisyon", m):
+    if not (_disi(t.ham_niyet) and t.guven >= 0.8 and "muayene" not in m and not yalin(metin)) and re.search(r"\bne kadar\W*$", m) and (v.arac or "muayene" in m) and not re.search(r"sur|zaman|once|sonra|gec|erken|egzoz|emisyon", m):
         return "ucret"
     if t.niyet in ("ruhsat_kayip", "k_ehliyet") and "ehliyet" in m and "ruhsat" not in m and (t.niyet == "ruhsat_kayip" or re.search(r"kayb|kayip|calin", m)):
         return "konu_disi"
@@ -306,36 +358,71 @@ def _niyet_sec(metin: str, v: Varliklar, d: Durum, t: Tahmin) -> str:
     if t.niyet == "k_elektrikli_parca" and "telefon" in m:
         return "konu_disi"
     if t.niyet == "elektrikli" and not re.search(r"elektri|hibrit|hybrid|tesla|togg|sarj|batarya|\bev\b", m):
-        return "ucret" if v.arac and yalin(metin) else "konu_disi"
+        if not (v.arac and yalin(metin)):
+            return "konu_disi"
+        return onceki if onceki in ARACLI and kelime <= 5 else "ucret"
     if onceki == "randevu_al" and (v.tarih or v.saat) and t.niyet == "calisma_saati" and not re.search(r"acik|kapali|calis", m):
         return "randevu_al"
     if onceki and kelime <= 5:
         devam = ((v.arac or v.elektrikli) and onceki in ARACLI) or (v.il and onceki in YERLI) or (v.ay_sayisi and onceki == "gecikme") \
             or ((v.tarih or v.saat) and onceki == "randevu_al")
         # Kullanıcı açıkça başka bir konu söylediyse model kazanır.
-        zayif = t.niyet == "konu_disi" or kelime <= 2 or m.startswith("peki") or (onceki == "gecikme" and v.ay_sayisi)
+        zayif = _disi(t.niyet) or kelime <= 2 or m.startswith("peki") or (onceki == "gecikme" and v.ay_sayisi)
         acik_konu = t.niyet == "istasyon" and re.search(r"istasyon|adres|nere", m)
         # "arabamda ceset var" önceki sorunun cevabı değildir; yalnız araç, yer veya tarih söyleyen mesaj devam sayılır.
-        if devam and zayif and not acik_konu and (yalin(metin) or (t.niyet != "konu_disi" and (kelime > 2 or m.startswith("peki")))):
+        if devam and zayif and not acik_konu and (yalin(metin) or (not _disi(t.niyet) and (kelime > 2 or m.startswith("peki")))):
             return onceki
-    if t.niyet == "konu_disi" and kelime <= 3 and yalin(metin):
+    if _disi(t.niyet) and kelime <= 3 and yalin(metin):
         if v.il:
             return "istasyon"
-        if v.arac and t.ham_niyet == "konu_disi":
+        if v.arac and _disi(t.ham_niyet):
             return "ucret"
     return t.niyet
 
 
-def cevapla(metin: str, d: Durum, tahmin: Tahmin | None, bugun: date) -> Cevap:
+_AYIR = re.compile(r"[?\n;]+|\s+(?:ve|bir de|birde|ayrıca|ayrica|hem de)\s+", re.I)
+_AYRI_TUT = [{"ucret", "gecikme"}, {"gecikme", "odeme"}, {"ucret", "odeme"}, {"selam", "tesekkur"}]  # Bunlar tek sorunun iki yarısıdır.
+
+
+def _iki_soru(metin: str, d: Durum, tahminci: Callable[[str], Tahmin], bugun: date) -> Cevap | None:
+    """"Ücret ne kadar ve hangi belgeler lazım" gibi iki ayrı soruyu ayrı ayrı cevaplar."""
+    parca = [p.strip(" ,.") for p in _AYIR.split(metin) if p.strip(" ,.")]
+    if not 2 <= len(parca) <= 3 or any(len(p.split()) < 2 for p in parca):
+        return None
+    cevaplar: dict[str, Cevap] = {}
+    for p in parca:
+        t = tahminci(p)
+        c = cevapla(p, d, t, bugun)
+        konu = c.kart or c.niyet
+        if konu not in BASLIK or t.guven < 0.6:
+            return None
+        cevaplar.setdefault(konu, c)
+        d = c.durum
+    ust = {k: set(KARTLAR[k].ust) if k in KARTLAR else set() for k in cevaplar}
+    if len(cevaplar) != 2 or set(cevaplar) in _AYRI_TUT or any(a in ust[b] for a in cevaplar for b in cevaplar):
+        return None
+    ilk, ikinci = cevaplar.values()
+    metinler = [satir for k, c in cevaplar.items() for satir in (f"{BASLIK[k]}: {c.metin[0]}", *c.metin[1:2])]
+    return ikinci.model_copy(update={"metin": metinler, "dugmeler": (ilk.dugmeler[:2] + ikinci.dugmeler[:2]), "konu": "+".join(cevaplar), "kaynak": ilk.kaynak or ikinci.kaynak})
+
+
+def cevapla(metin: str, d: Durum, tahmin: Tahmin | None, bugun: date, tahminci: Callable[[str], Tahmin] | None = None) -> Cevap:
     d = d.model_copy().temizle()
     if g := _guvenlik(ascii_yap(metin)):
-        return Cevap(metin=g[0], dugmeler=g[1], niyet="konu_disi", durum=d)
+        return Cevap(metin=g[0], dugmeler=g[1], niyet="konu_disi", konu="guvenlik", durum=d)
+    if not metin.startswith("#"):
+        if yabanci_dil(metin):
+            return _yan("y_dil", d)
+        if tahminci and (iki := _iki_soru(metin, d, tahminci, bugun)):
+            return iki
     v = cikar(metin, bugun)
     if metin.startswith("#") and metin[1:] in BASLIK:
         niyet = metin[1:]
         v = Varliklar()
     else:
         niyet = _niyet_sec(metin, v, d, tahmin)
+    if niyet in YAN:
+        return _yan(niyet, d)
     kart = niyet if niyet in KARTLAR else None
     if kart and v.arac == "motosiklet" and not re.search(r"mot(o|or)siklet|motorlu bisiklet|scooter|moped", ascii_yap(metin)) and kart != "k_motosiklet":
         v.arac = None  # "motor yağ kaçırıyor" cümlesindeki motor, motosiklet değildir.

@@ -54,7 +54,9 @@ if (hesap) {
         el("ul", {className: "yillar"}, ...t.yillar.map(y => el("li", {}, `${y.model} model`, el("strong", {textContent: y.muayene})))),
         el("p", {className: "ipucu", textContent: "Kesin gün ruhsatınızda ve e-Devlet'te yazar."}));
       else sonuc.replaceChildren(el("p", {}, el("strong", {textContent: t.kalan_gun < 0 ? `Muayene süreniz ${t.tarih} tarihinde doldu.` : `Sıradaki muayene: ${t.tarih}`})),
-        el("p", {textContent: t.kalan_gun < 0 ? `Gecikme ${t.gecikme} ay sayılır.` : t.kalan_gun ? `${t.kalan_gun} gün var.` : "Son gün bugün."}));
+        el("p", {textContent: t.kalan_gun < 0 ? `Gecikme ${t.gecikme} ay sayılır.` : t.kalan_gun ? `${t.kalan_gun} gün var.` : "Son gün bugün."}),
+        ...(t.kalan_gun > 0 ? [el("a", {className: "dugme kucuk ikinci", href: `/takvim.ics?ad=muayene&gun=${t.iso}`, textContent: "Takvimime ekle"}),
+          el("p", {className: "ipucu", textContent: "30 gün ve 7 gün önce telefonunuz hatırlatır."})] : []));
     } catch (h) { if (no === tNo) sonuc.replaceChildren(el("p", {textContent: h.message})); }
   };
   tForm.addEventListener("change", tarihYenile);
@@ -418,6 +420,7 @@ if (rForm) {
         yuklenen = ""; throw h; // Takvime dönülürse boş saatler yeniden okunur.
       }
       yaz("randevu");
+      $("#tamam-takvim").href = "/takvim.ics?" + new URLSearchParams({ad: "randevu", gun: r.tarih, saat: r.saat, istasyon: r.istasyon.id});
       $("#tamam-liste").replaceChildren(...[["Gün", gunAd(r.tarih)], ["Saat", r.saat], ["İstasyon", r.istasyon.ad], ["Adres", r.istasyon.adres], ["Araç", r.arac_ad], ["Plaka", r.plaka]].map(([a, b]) => el("div", {}, el("dt", {textContent: a}), el("dd", {textContent: b}))));
       $(".randevu-ic").hidden = $(".asama").hidden = true;
       const t = $("#randevu-tamam"); t.hidden = false; t.focus({preventScroll: true}); scrollTo(0, 0);

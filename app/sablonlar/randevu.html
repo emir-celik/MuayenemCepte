@@ -23,6 +23,6 @@
 <aside class="ozet" aria-label="Randevu özeti"><img id="o-gorsel" src="/static/gorsel/konu-takvim.webp?v={{ surum }}" data-surum="{{ surum }}" alt="" width="720" height="480"><h2>Randevunuz</h2>
 <dl class="satirlar"><div><dt>Araç</dt><dd id="o-arac">Seçilmedi</dd></div><div><dt>İstasyon</dt><dd id="o-istasyon">Seçilmedi</dd></div><div><dt>Gün</dt><dd id="o-gun">Seçilmedi</dd></div><div><dt>Saat</dt><dd id="o-saat">Seçilmedi</dd></div><div id="o-ucret-satir" hidden><dt>Muayene ücreti</dt><dd id="o-ucret"></dd></div></dl><p class="ipucu" id="o-not" hidden></p></aside>
 </div>
-<section id="randevu-tamam" class="tamam" tabindex="-1" hidden>{{ p.konu('sonuc') }}<div><h2>Randevunuz alındı</h2><dl class="satirlar" id="tamam-liste"></dl><p>15-20 dakika erken gidin. Randevunuzu Hesabım sayfasından değiştirebilirsiniz.</p><p class="dugmeler"><a class="dugme" href="/hesabim">Hesabıma git</a><a class="dugme ikinci" href="/belgeler">Belgelerimi hazırla</a></p></div></section>
+<section id="randevu-tamam" class="tamam" tabindex="-1" hidden>{{ p.konu('sonuc') }}<div><h2>Randevunuz alındı</h2><dl class="satirlar" id="tamam-liste"></dl><p>15-20 dakika erken gidin. Randevunuzu Hesabım sayfasından değiştirebilirsiniz.</p><p class="dugmeler"><a class="dugme" href="/hesabim">Hesabıma git</a><a class="dugme ikinci" id="tamam-takvim" href="/hesabim">Takvimime ekle</a><a class="dugme ikinci" href="/belgeler">Belgelerimi hazırla</a></p></div></section>
 </div>
 {% endblock %}

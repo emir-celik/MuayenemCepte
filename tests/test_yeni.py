@@ -76,3 +76,12 @@ def test_on_kontrol_manifest_ve_konum_izni(istemci):
     m = istemci.get("/manifest.webmanifest").json()
     assert m["display"] == "standalone" and all(istemci.get(i["src"]).status_code == 200 for i in m["icons"])
     assert "geolocation=(self)" in s.headers["permissions-policy"]
+
+
+def test_hesabimda_takvim_baglantisi(istemci, uye_id):
+    istemci.cookies.clear()
+    istemci.cookies.set("oturum", uyelik.giris("deneme@ornek.com", "gizli-sifre1"))
+    gun = bugun() + timedelta(days=90)
+    assert istemci.post("/api/arac", json={"plaka": "45 ASD 23", "arac": "otomobil", "muayene": str(gun)}).status_code == 200
+    assert f"/takvim.ics?ad=muayene&amp;gun={gun}" in istemci.get("/hesabim").text.replace("&gun", "&amp;gun")
+    istemci.cookies.clear()

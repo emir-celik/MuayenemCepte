@@ -424,3 +424,5 @@ td::before{content:attr(data-b);color:var(--soluk)}
 @media (max-width:63.99rem){.bilin-ic.uclu{grid-template-columns:minmax(0,1fr)}.bilin-ic.uclu>div:nth-child(n){display:block;border-left:0}.bilin-ic.uclu>div+div{border-top:2px solid var(--cizgi)}.kaynak-ic{grid-template-columns:repeat(2,minmax(0,1fr))}.genis-kaynak{grid-column:1/-1}}
 @media (max-width:47.99rem){.tutulan{display:block}.tutulan>section:nth-child(n){display:block;padding:0;border:0}.tutulan>section+section{margin-top:1.8rem}.tutulan dl{display:block}.tutulan dl>div{grid-template-columns:6rem minmax(0,1fr)}.kaynak-ic{grid-template-columns:minmax(0,1fr)}.kaynak-ic li a{display:inline-block;padding:.2rem 0}}
 .bolme{white-space:nowrap}
+.satirlar dd .takvime{display:block;width:fit-content;margin:.15rem 0 0 auto;padding:.35rem 0;font-size:.9rem;font-weight:600}
+.sonuc .dugme+.ipucu{margin-top:.6rem}
