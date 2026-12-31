@@ -22,7 +22,7 @@
 {% else %}
 <body data-gorev="{{ y.gorev }}" data-no="{{ y.id }}" data-istasyon="{{ y.istasyon_id or '' }}" data-bugun="{{ bugun }}">
 <header class="p-ust"><div class="p-marka"><img src="/static/simge.svg?v={{ surum }}" alt="" width="36" height="36"><div><strong>Yetkili paneli</strong><span>{{ y.istasyon }}</span></div></div>
-<nav aria-label="Panel bölümleri"><a href="#randevular">Randevular</a><a href="#rapor">Rapor</a><a href="#calisanlar">Çalışanlar</a><a href="#hesap">Hesabım</a></nav>
+<nav aria-label="Panel bölümleri"><a href="#randevular">Randevular</a><a href="#rapor">Rapor</a><a href="#calisanlar">Çalışanlar</a></nav>
 <div class="p-kim"><button type="button" class="gorunum simge" aria-label="Koyu görünüm"></button><span><strong>{{ y.ad }}</strong>{{ y.gorev_ad }}</span><button type="button" class="dugme kucuk ikinci" id="cikis">Çıkış yap</button></div></header>
 <main id="icerik" class="p-ana">
 <section id="b-randevular" aria-labelledby="t-randevular"><h1 id="t-randevular">Randevular</h1>
@@ -49,14 +49,11 @@
 <div class="p-genis"><p class="hata" role="alert"></p><button class="dugme">Çalışanı ekle</button></div></form></details>{% endif %}
 <p class="hata" id="calisan-hata" role="alert"></p>
 <table class="p-tablo"><thead><tr><th>Ad soyad</th><th>Görev</th><th>İstasyon</th><th>Kullanıcı adı</th><th>Giriş</th>{% if y.gorev == 'yonetici' %}<th><span class="gizli">İşlem</span></th>{% endif %}</tr></thead><tbody id="calisanlar"></tbody></table></section>
-<section id="b-hesap" aria-labelledby="t-hesap" hidden><h1 id="t-hesap">Hesabım</h1><p>{{ y.ad }}, {{ y.gorev_ad|lower }}. Kullanıcı adı: {{ y.kullanici }}</p>
-<form id="sifre-form" class="dar" novalidate><h2>Şifremi değiştir</h2><input class="gizli" type="text" name="kullanici" value="{{ y.kullanici }}" autocomplete="username" tabindex="-1" aria-hidden="true" readonly><div class="soru-kutu"><label for="s-eski">Şu anki şifre</label><input id="s-eski" name="eski" type="password" autocomplete="current-password" maxlength="128"></div><div class="soru-kutu"><label for="s-yeni">Yeni şifre</label><input id="s-yeni" name="yeni" type="password" autocomplete="new-password" maxlength="128"></div><p class="ipucu">Değişince bütün cihazlarda yeniden giriş yapılır.</p><p class="hata" role="alert"></p><button class="dugme">Şifreyi değiştir</button></form>
-<p><button type="button" class="tema gorunum">Koyu görünüm</button></p></section>
 </main>
 <dialog id="detay" class="p-detay" aria-labelledby="d-bas"><div id="d-ic"></div></dialog>
 <dialog id="sifre-kutu" aria-labelledby="sk-bas"><form novalidate><h2 id="sk-bas">Yeni şifre</h2><p id="sk-kim"></p><div class="soru-kutu"><label for="sk-sifre">Yeni şifre</label><input id="sk-sifre" name="sifre" type="password" autocomplete="new-password" maxlength="128"></div><p class="hata" role="alert"></p><p class="dugmeler"><button class="dugme">Kaydet</button><button type="button" class="dugme ikinci kapat">Vazgeç</button></p></form></dialog>
 <template id="t-kabul"><form class="p-form" novalidate><h3>Araç geldi</h3>
-<div class="yan"><div class="soru-kutu"><label for="k-ay">Muayene kaç ay gecikti?</label><input id="k-ay" name="ay" type="number" inputmode="numeric" min="0" max="600" value="0"></div>
+<div class="yan"><div class="soru-kutu"><label for="k-ay">Muayene kaç ay gecikti?</label><input id="k-ay" name="ay" inputmode="numeric" maxlength="3" value="0" autocomplete="off"></div>
 <div class="p-isaretler"><label class="kutucuk"><input type="checkbox" name="egzoz">Egzoz ölçümü burada yapıldı</label><label class="kutucuk"><input type="checkbox" name="tekrar">Ücretsiz tekrar muayenesi</label></div></div>
 <p class="ipucu" id="k-tekrar" hidden>Bu araç son bir ayda muayeneden kaldı, ilk tekrarı ücretsizdir.</p>
 <dl class="satirlar p-tutar"></dl>

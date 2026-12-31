@@ -23,6 +23,15 @@ async function gonder(kutu, dugme, is) {
 }
 const para = n => n.toLocaleString("tr-TR", {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}) + "\u00a0TL";
 
+/* Sayı kutuları: baştaki sıfır yazarken silinir, kutuya girince eski sayı seçilir. */
+const sayiKutusu = e => e.target.matches?.("input[inputmode=numeric]");
+document.addEventListener("input", e => {
+  if (!sayiKutusu(e)) return;
+  const y = e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  if (y !== e.target.value) e.target.value = y;
+}, true);
+document.addEventListener("focusin", e => { if (sayiKutusu(e)) e.target.select(); });
+
 /* Koyu görünüm: tema.js açılışta uygular, düğmeler değiştirir. */
 const koyuMu = () => (document.documentElement.dataset.tema || (matchMedia("(prefers-color-scheme:dark)").matches ? "koyu" : "acik")) === "koyu";
 const temaAdi = () => $$(".gorunum").forEach(b => {

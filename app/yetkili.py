@@ -292,14 +292,6 @@ def calisan_durum(y: dict, no: int, etkin: bool) -> None:
             b.execute("DELETE FROM yetkili_oturumlar WHERE yetkili_id = %s", (no,))
 
 
-def sifre_degistir(y: dict, eski: str, yeni: str) -> None:
-    _sifre_denetle(yeni)
-    with baglan() as b:
-        if not _dogru(eski, b.execute("SELECT sifre FROM yetkililer WHERE id = %s", (y["id"],)).fetchone()[0]):
-            raise YetkiliHatasi("Şu anki şifre yanlış.")
-        _sifre_koy(b, y["id"], yeni)
-
-
 def _sifre_koy(b: psycopg.Connection, no: int, sifre: str) -> None:
     b.execute("UPDATE yetkililer SET sifre = %s WHERE id = %s", (_sakla(sifre), no))
     b.execute("DELETE FROM yetkili_oturumlar WHERE yetkili_id = %s", (no,))
@@ -309,8 +301,10 @@ def calisan_sifre(y: dict, no: int, yeni: str) -> None:
     _yonetici(y)
     _sifre_denetle(yeni)
     with baglan() as b:
-        if not b.execute("SELECT 1 FROM yetkililer WHERE id = %s", (no,)).fetchone():
+        if not (c := b.execute("SELECT gorev FROM yetkililer WHERE id = %s", (no,)).fetchone()):
             raise YetkiliHatasi("Çalışan bulunamadı.")
+        if c[0] == "yonetici":
+            raise YetkiliHatasi("Yöneticinin şifresi panelden değiştirilemez.")
         _sifre_koy(b, no, yeni)
 
 
@@ -325,12 +319,18 @@ def uye_gecmisi(uye_id: int) -> list[dict]:
 
 
 if __name__ == "__main__":
-    # İlk yöneticiyi ekler: python -m app.yetkili kullanici "Ad Soyad"
+    # Yönetici ekler; kullanıcı adı bir yöneticininse yalnız şifresini yeniler: python -m app.yetkili kullanici "Ad Soyad"
     if len(sys.argv) != 3:
         sys.exit('Kullanım: python -m app.yetkili kullanici "Ad Soyad"')
     hazirla()
     try:
-        calisan_ekle(None, sys.argv[2], sys.argv[1], getpass("Şifre: "), "yonetici", None)
+        yeni = getpass("Şifre: ")
+        with baglan() as b:
+            if var := b.execute("SELECT id FROM yetkililer WHERE kullanici = %s AND gorev = 'yonetici'", (sys.argv[1].strip().lower(),)).fetchone():
+                _sifre_denetle(yeni)
+                _sifre_koy(b, var[0], yeni)
+        if not var:
+            calisan_ekle(None, sys.argv[2], sys.argv[1], yeni, "yonetici", None)
     except KullaniciHatasi as h:
         sys.exit(str(h))
-    print("Yönetici eklendi. Panel: /yetkili")
+    print("Şifre yenilendi." if var else "Yönetici eklendi. Panel: /yetkili")

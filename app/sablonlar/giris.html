@@ -5,7 +5,7 @@
 <div class="giris-form"><h1>{{ baslik }}</h1>
 <form id="uye-form" data-adres="{{ '/api/kayit' if kayit else '/api/giris' }}" data-sonra="{{ sonra }}" novalidate>
 {% if kayit %}<div class="soru-kutu"><label for="u-ad">Adınız ve soyadınız</label><input id="u-ad" name="ad" autocomplete="name" maxlength="60" required></div>{% endif %}
-<div class="soru-kutu"><label for="u-eposta">E-posta</label><input id="u-eposta" name="eposta" type="email" autocomplete="email" maxlength="120" required></div>
+<div class="soru-kutu"><label for="u-eposta">{{ "E-posta" if kayit else "E-posta veya kullanıcı adı" }}</label><input id="u-eposta" name="eposta" type="{{ 'email' if kayit else 'text' }}" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="{{ 'email' if kayit else 'username' }}" maxlength="120" required></div>
 <div class="soru-kutu"><label for="u-sifre">Şifre</label><div class="sifre"><input id="u-sifre" name="sifre" type="password" autocomplete="{{ 'new-password' if kayit else 'current-password' }}" maxlength="128" required><button type="button" class="goster" aria-pressed="false">Göster</button></div>{% if kayit %}<p class="ipucu">En az 8 karakter. Harf ve rakamı birlikte kullanın.</p>{% endif %}</div>
 {% if kayit %}<label class="kutucuk"><input type="checkbox" name="onay"><span><a href="/gizlilik" target="_blank">Gizlilik metnini</a> okudum.</span></label>{% endif %}
 <p class="hata" role="alert"></p><button class="dugme buyuk" type="submit">{{ baslik }}</button></form>

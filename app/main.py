@@ -528,13 +528,6 @@ def api_calisan_sifre(y: Yetkili, c: CalisanSifre):
     return {"tamam": True}
 
 
-@app.post("/api/yetkili/sifre")
-def api_yetkili_sifre(istek: Request, y: Yetkili, s: SifreDegisimi):
-    sinirla(istek, "yetkili-sifre", 6)
-    yetkili.sifre_degistir(y, s.eski, s.yeni)
-    return {"tamam": True}
-
-
 @app.post("/api/sohbet")
 def api_sohbet(istek: Request, m: Mesaj) -> asistan.Cevap:
     sinirla(istek, "sohbet", 40)

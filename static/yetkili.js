@@ -21,7 +21,7 @@ if (giris) {
   const hucre = (baslik, sinif, ...ic) => { const h = el("td", {className: sinif}, ...ic); h.dataset.b = baslik; return h; };
 
   /* Bölümler */
-  const bolumler = ["randevular", "rapor", "calisanlar", "hesap"];
+  const bolumler = ["randevular", "rapor", "calisanlar"];
   const bolumAc = () => {
     const b = bolumler.includes(location.hash.slice(1)) ? location.hash.slice(1) : "randevular";
     bolumler.forEach(x => { $("#b-" + x).hidden = x !== b; });
@@ -184,7 +184,7 @@ if (giris) {
         const s = el("tr", {className: c.etkin ? "" : "iptal"}, hucre("Ad soyad", "", el("strong", {textContent: c.ad})), hucre("Görev", "", c.gorev_ad), hucre("İstasyon", "", c.istasyon), hucre("Kullanıcı adı", "", c.kullanici), hucre("Giriş", "", c.etkin ? "Açık" : "Kapalı"));
         if (yonetici) {
           const d = el("button", {type: "button", className: "dugme ikinci kucuk" + (c.etkin ? " tehlike" : ""), textContent: c.etkin ? "Girişi kapat" : "Girişi aç"}), p = el("button", {type: "button", className: "dugme ikinci kucuk", textContent: "Şifre ver"});
-          d.hidden = c.id === Number(govde.no);
+          d.hidden = c.id === Number(govde.no); p.hidden = c.gorev === "yonetici";
           d.addEventListener("click", async () => { d.disabled = true; try { await api("calisan/durum", {id: c.id, etkin: !c.etkin}); await calisanGetir(); } catch (h) { cHata.textContent = h.message; d.disabled = false; } });
           p.addEventListener("click", () => { sifreNo = c.id; $("#sk-kim").textContent = c.ad; $("form", sKutu).reset(); $(".hata", sKutu).textContent = ""; sKutu.showModal(); });
           s.append(hucre("", "islem", el("div", {className: "dugmeler"}, d, p)));
@@ -203,7 +203,5 @@ if (giris) {
       cForm.reset(); gorev(); cForm.closest("details").open = false; await calisanGetir();
     }); });
   }
-  const sForm = $("#sifre-form");
-  sForm.addEventListener("submit", e => { e.preventDefault(); gonder(sForm, $("button", sForm), async () => { await api("sifre", {eski: sForm.eski.value, yeni: sForm.yeni.value}); location.reload(); }); });
   bolumAc();
 }

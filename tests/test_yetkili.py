@@ -41,10 +41,12 @@ def test_giris_sifre_ve_kapatma():
     with pytest.raises(y.YetkiliHatasi, match="Kendi"):
         y.calisan_durum(o["mudur"], kim["mudur"], False)
     a = y.giris("mudur", SIFRE)
-    with pytest.raises(y.YetkiliHatasi, match="yanlış"):
-        y.sifre_degistir(o["mudur"], "yanlis", "yeni-panel22")
-    y.sifre_degistir(o["mudur"], SIFRE, "yeni-panel22")
-    assert y.kim(a) is None and y.kim(y.giris("mudur", "yeni-panel22"))
+    with pytest.raises(y.YetkiliHatasi, match="panelden değiştirilemez"):
+        y.calisan_sifre(o["mudur"], kim["mudur"], "yeni-panel22")
+    assert y.kim(a)
+    a = y.giris("denetci", SIFRE)
+    y.calisan_sifre(o["mudur"], kim["denetci"], "yeni-panel22")
+    assert y.kim(a) is None and y.kim(y.giris("denetci", "yeni-panel22"))
 
 
 def test_calisan_islemleri_yalniz_yoneticide():

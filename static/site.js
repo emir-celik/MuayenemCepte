@@ -388,7 +388,9 @@ if (uForm) {
     gonder(uForm, $("[type=submit]", uForm), async () => {
       const v = {eposta: uForm.eposta.value, sifre: uForm.sifre.value};
       if (uForm.ad) Object.assign(v, {ad: uForm.ad.value, onay: uForm.onay.checked});
-      if (!v.eposta || !v.sifre) throw new Error("E-posta ve şifrenizi yazın.");
+      if (!v.eposta || !v.sifre) throw new Error(uForm.ad ? "E-posta ve şifrenizi yazın." : "E-posta veya kullanıcı adınızı ve şifrenizi yazın.");
+      // Kullanıcı adında @ olmaz; yazan kişi istasyon çalışanı veya yöneticidir.
+      if (!uForm.ad && !v.eposta.includes("@")) { await iste("/api/yetkili/giris", {kullanici: v.eposta.trim(), sifre: v.sifre}); return location.replace("/yetkili"); }
       await iste(uForm.dataset.adres, v);
       location.replace(uForm.dataset.sonra);
     });
