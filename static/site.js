@@ -1,27 +1,4 @@
 "use strict";
-const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
-const el = (ad, ozellik = {}, ...cocuk) => { const e = Object.assign(document.createElement(ad), ozellik); e.append(...cocuk); return e; };
-const kucuk = s => s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
-const oku = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } };
-const yaz = (k, v) => { try { v ? sessionStorage.setItem(k, JSON.stringify(v)) : sessionStorage.removeItem(k); } catch { /* Depolama kapalıysa hafızasız devam eder. */ } };
-const gunAd = t => new Date(t + "T12:00").toLocaleDateString("tr-TR", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
-
-async function iste(adres, veri) {
-  let y;
-  try {
-    y = await fetch(adres, veri ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(veri)} : {});
-  } catch { throw new Error("Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin."); }
-  const j = await y.json().catch(() => ({}));
-  if (!y.ok) throw Object.assign(new Error(j.hata || "İşlem yapılamadı. Biraz sonra yeniden deneyin."), {kod: y.status});
-  return j;
-}
-/* Düğmeyi kilitler, hatayı kutuya yazar. */
-async function gonder(kutu, dugme, is) {
-  const h = $(".hata", kutu);
-  h.textContent = ""; dugme.disabled = true;
-  try { await is(); } catch (x) { h.textContent = x.message; } finally { dugme.disabled = false; }
-}
-
 /* Menü */
 const ham = $(".hamburger"), menu = $("#menu");
 function menuAyarla(acik) {
@@ -104,19 +81,89 @@ if (belge) {
   yenile();
 }
 
+/* Konum: önce hazır konumla hemen sonuç verir, sonra GPS ile keskinleştirir. Konum sunucuya gitmez. */
+function konumAl(goster) {
+  return new Promise((ok, red) => {
+    const g = navigator.geolocation;
+    if (!g || !isSecureContext) return red(new Error("Tarayıcınız konum vermiyor. Aşağıdan ilinizi seçin."));
+    let en = null, saat, bitti = false, hata = 0, izle;
+    const bitir = kod => {
+      if (bitti) return;
+      bitti = true; clearTimeout(saat); g.clearWatch(izle);
+      if (en) ok(en); else red(new Error(kod === 1 ? "Konum izni verilmedi. Tarayıcı ayarından izin verin veya aşağıdan ilinizi seçin." : "Konumunuz bulunamadı. Cihazın konumunu açın veya aşağıdan ilinizi seçin."));
+    };
+    const al = p => {
+      if (bitti || (en && p.coords.accuracy >= en.accuracy)) return;
+      en = p.coords; goster(en);
+      if (en.accuracy <= 30) return bitir();
+      saat ||= setTimeout(bitir, 8000);
+    };
+    const olmadi = h => { if (h.code === 1 || ++hata > 1 || en) bitir(h.code); };
+    g.getCurrentPosition(al, olmadi, {maximumAge: 60000, timeout: 6000});
+    izle = g.watchPosition(al, olmadi, {enableHighAccuracy: true, maximumAge: 0, timeout: 15000});
+  });
+}
+const uzaklik = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const uzakYaz = (k, yaklasik) => (yaklasik ? "yaklaşık " : "") + (k < 1 ? Math.round(k * 100) * 10 + " m" : k.toLocaleString("tr-TR", {maximumFractionDigits: k < 10 ? 1 : 0}) + " km");
+const enYakin = (k, liste) => liste.map(o => [uzaklik(k.latitude, k.longitude, Number(o.dataset.enlem), Number(o.dataset.boylam)), o]).sort((a, b) => a[0] - b[0]).slice(0, 3);
+const konumBaglan = (liste, ciz) => {
+  const b = $("#konum"), not = $("#konum-not");
+  b.addEventListener("click", async () => {
+    b.disabled = true; not.className = "ipucu"; not.textContent = "Konumunuz bulunuyor. Tarayıcı sorarsa izin verin.";
+    try {
+      const k = await konumAl(x => { ciz(enYakin(x, liste), false); not.textContent = "Bulundu, konum netleştiriliyor."; });
+      ciz(enYakin(k, liste), true);
+      const hata = k.accuracy < 1000 ? Math.max(5, Math.round(k.accuracy / 5) * 5) + " m" : Math.round(k.accuracy / 1000) + " km";
+      not.textContent = k.accuracy > 3000 ? `Cihazınız konumu kaba verdi, ${hata} yanılabilir. Sonuç uymuyorsa ilinizi seçin.` : `Konumunuz ${hata} doğrulukla bulundu. Uzaklıklar kuş uçuşudur.`;
+    } catch (h) { not.className = "ipucu yanlis"; not.textContent = h.message; } finally { b.disabled = false; }
+  });
+};
+
 /* İstasyonlar */
 const istForm = $("#ist-form");
 if (istForm) {
-  const kalem = $$("#ist-liste li").map(li => [li, kucuk(li.dataset.il + " " + $("h2", li).textContent + " " + $("p", li).textContent)]);
+  const kalem = $$("#ist-liste li").map(li => [li, kucuk(li.dataset.il + " " + $("h3", li).textContent + " " + $("p", li).textContent)]);
   const suz = () => {
     const il = $("#i-il").value, a = kucuk($("#i-ara").value.trim());
     let n = 0;
+    $("#ist-liste").classList.toggle("bekle", !il && a.length < 2);
     for (const [li, m] of kalem) { li.hidden = (il && li.dataset.il !== il) || !m.includes(a); n += !li.hidden; }
-    $("#ist-sayi").textContent = n ? `${n} istasyon` : "Bu aramayla istasyon bulunamadı. İlçe yerine ili seçmeyi deneyin.";
+    $("#ist-sayi").textContent = !il && a.length < 2 ? "İl seçin veya ilçe yazın." : n ? `${n} istasyon` : "Bu aramayla istasyon bulunamadı. İlçe yerine ili seçmeyi deneyin.";
   };
   istForm.addEventListener("input", suz);
   istForm.addEventListener("submit", e => e.preventDefault());
   suz();
+  const yakin = $("#yakin"), bosGun = new Map();
+  konumBaglan(kalem.map(k => k[0]), (l, son) => {
+    yakin.hidden = false;
+    yakin.replaceChildren(...l.map(([k, li]) => {
+      const y = li.cloneNode(true), ilk = el("p", {className: "ilk-gun"});
+      y.hidden = false; $("h3", y).after(el("p", {className: "uzak", textContent: uzakYaz(k, "yaklasik" in li.dataset)})); $(".dugmeler", y).before(ilk);
+      if (son) {
+        const no = li.dataset.id;
+        if (!bosGun.has(no)) bosGun.set(no, iste("/api/takvim?istasyon=" + no).then(t => t.gunler.find(g => g.bos)?.tarih));
+        bosGun.get(no).then(t => { ilk.textContent = t ? "İlk boş gün: " + gunAd(t) : "Yakında boş gün yok."; }).catch(() => bosGun.delete(no));
+      }
+      return y;
+    }));
+  });
+}
+
+/* Evde ön kontrol: işaretler yalnız bu cihazda durur. */
+const onForm = $("#on-kontrol");
+if (onForm) {
+  const sorular = $$(".on-soru", onForm), sakla = v => { try { v ? localStorage.setItem("onkontrol", JSON.stringify(v)) : localStorage.removeItem("onkontrol"); } catch { /* Depolama kapalıysa sayfada kalır. */ } };
+  const goster = () => {
+    const f = new FormData(onForm), sorun = sorular.filter(s => $("[value='0']", s).checked), kalan = sorular.length - [...f].length;
+    sorular.forEach(s => s.classList.toggle("sorunlu", sorun.includes(s)));
+    $("#on-bas").textContent = kalan === sorular.length ? "Kontrole başlayın" : kalan ? `${kalan} madde kaldı` : sorun.length ? "Önce bunları giderin" : "Belirgin bir sorun yok";
+    $("#on-metin").textContent = kalan === sorular.length ? "Her maddeyi deneyip işaretleyin." : sorun.length ? `Sorunlu ${sorun.length} madde:` : kalan ? "Şimdiye kadar sorun yok." : "Randevunuzu alabilirsiniz.";
+    $("#on-sorun").replaceChildren(...sorun.map(s => el("li", {textContent: s.dataset.ad})));
+    sakla(kalan === sorular.length ? null : Object.fromEntries(f));
+  };
+  try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem("onkontrol")) || {})) { const r = $$("input", onForm).find(x => x.name === k && x.value === v); if (r) r.checked = true; } } catch { /* Bozuk kayıt yok sayılır. */ }
+  onForm.addEventListener("change", goster); onForm.addEventListener("submit", e => e.preventDefault());
+  onForm.addEventListener("reset", () => setTimeout(goster)); goster();
 }
 
 /* Sorular: bir anda tek konu görünür, arama bütün konulara bakar. */
@@ -225,7 +272,7 @@ const rForm = $("#randevu-form");
 if (rForm) {
   const q = new URLSearchParams(location.search), adimlar = $$("[data-adim]", rForm), asama = $$("[data-git]"), il = $("#r-il"), hata = $(".hata", rForm);
   const d = {arac: "", istasyon: "", tarih: "", saat: "", plaka: "", adim: 1, ...oku("randevu")};
-  for (const k of ["arac", "istasyon", "tarih", "saat"]) if (q.get(k)) d[k] = q.get(k);
+  for (const k of ["arac", "istasyon", "tarih", "saat", "plaka"]) if (q.get(k)) d[k] = q.get(k);
   const secili = ad => $(`[name=${ad}]:checked`, rForm), radyo = (ad, v) => $$(`[name=${ad}]`, rForm).find(x => x.value === v);
   const plakaDogrula = rForm.plaka && plakaDenetle(rForm.plaka, $("#r-plaka-not"));
   let yuklenen = "", ucretNo = 0;
@@ -264,6 +311,7 @@ if (rForm) {
   const ilSec = () => {
     let n = 0;
     $$(".ist-sec label").forEach(l => { l.hidden = l.dataset.il !== il.value; n += !l.hidden; });
+    $$(".ist-sec label").forEach(l => { l.style.order = ""; $(".uzak", l).textContent = ""; });
     $("#r-ist-not").textContent = n ? `${il.value} ilinde ${n} istasyon var.` : "İl seçince istasyonlar burada görünür.";
   };
   const istasyonDegis = v => { if (v !== d.istasyon) { d.istasyon = v; d.tarih = d.saat = ""; yuklenen = ""; } };
@@ -280,6 +328,18 @@ if (rForm) {
     if (l.length === 1) l[0].checked = true;
     istasyonDegis(l.length === 1 ? l[0].value : ""); ozet();
   });
+  konumBaglan($$(".ist-sec label"), l => {
+    const yakin = new Map(l.map(([k, o], i) => [o, [k, i]]));
+    il.value = ""; $("#r-ist-not").textContent = "Size en yakın 3 istasyon:";
+    $$(".ist-sec label").forEach(o => {
+      const y = yakin.get(o);
+      o.hidden = !y; o.style.order = y ? y[1] : ""; $(".uzak", o).textContent = y ? uzakYaz(y[0], "yaklasik" in o.dataset) : "";
+      if (!y && $("input", o).checked) { $("input", o).checked = false; istasyonDegis(""); ozet(); }
+    });
+  });
+  $$(".kayitli button").forEach(b => b.addEventListener("click", () => {
+    radyo("arac", b.dataset.arac).checked = true; d.arac = b.dataset.arac; d.plaka = rForm.plaka.value = b.dataset.plaka; git(2);
+  }));
   rForm.addEventListener("change", e => {
     // Plaka hatası yazarken silinir; burada silinirse düğme, tıklanırken yerinden kayar.
     if (e.target === rForm.plaka) return;
@@ -294,7 +354,7 @@ if (rForm) {
     e.preventDefault();
     if (d.adim < 4) {
       if (tamamMi(d.adim)) return git(d.adim + 1);
-      hata.textContent = {1: "Devam etmek için aracınızı seçin.", 2: il.value ? "Bir istasyon seçin." : "Önce ilinizi seçin.", 3: d.tarih ? "Bir saat seçin." : "Bir gün seçin."}[d.adim];
+      hata.textContent = {1: "Devam etmek için aracınızı seçin.", 2: $(".ist-sec label:not([hidden])") ? "Bir istasyon seçin." : "İlinizi seçin veya konumunuzu kullanın.", 3: d.tarih ? "Bir saat seçin." : "Bir gün seçin."}[d.adim];
       return;
     }
     if (!rForm.plaka) return;
@@ -356,6 +416,25 @@ if (cikis) {
   });
   $(".hayir", kutu).addEventListener("click", () => kutu.close());
   $(".evet", kutu).addEventListener("click", e => gonder(kutu, e.currentTarget, async () => { await iste("/api/randevu/iptal", {kod: iptalKod}); location.reload(); }));
+  const aForm = $("#arac-form"), aKutu = $("#arac-kutu"), aPlaka = plakaDenetle(aForm.plaka, $("#a-plaka-not"));
+  const egzozGoster = () => { aForm.egzoz.closest(".soru-kutu").hidden = !aForm.arac.selectedOptions[0].dataset.egzoz; };
+  aForm.arac.addEventListener("change", egzozGoster); egzozGoster();
+  aForm.addEventListener("submit", e => { e.preventDefault(); gonder(aForm, $("button", aForm), async () => {
+    const plaka = await aPlaka();
+    if (!plaka) { aForm.plaka.focus(); throw new Error("Plakayı düzeltin."); }
+    await iste("/api/arac", {plaka, arac: aForm.arac.value, ...Object.fromEntries(["muayene", "sigorta", "egzoz"].map(k => [k, aForm[k].value || null]))});
+    location.reload();
+  }); });
+  $$("[data-arac]").forEach(li => {
+    const a = JSON.parse(li.dataset.arac), sil = $(".arac-sil", li);
+    let emin = false;
+    $(".arac-duzenle", li).addEventListener("click", () => {
+      for (const k of ["plaka", "arac", "muayene", "sigorta", "egzoz"]) aForm[k].value = a[k];
+      aForm.plaka.readOnly = true; $("summary", aKutu).textContent = a.plaka + " bilgilerini düzenle"; aKutu.open = true; egzozGoster();
+      aKutu.scrollIntoView({block: "center"}); aForm.muayene.focus({preventScroll: true});
+    });
+    sil.addEventListener("click", () => { if (!emin) { emin = true; sil.textContent = "Emin misiniz?"; return; } gonder(li, sil, async () => { await iste("/api/arac/sil", {id: a.id}); location.reload(); }); });
+  });
   const sif = $("#sifre-form"), sil = $("#sil-form");
   sif.addEventListener("submit", e => { e.preventDefault(); $(".tamam-not", sif).textContent = ""; gonder(sif, $(".dugme", sif), async () => { await iste("/api/sifre", {eski: sif.eski.value, yeni: sif.yeni.value}); sif.reset(); $(".tamam-not", sif).textContent = "Şifreniz değişti. Diğer cihazlardaki oturumlar kapandı."; }); });
   sil.addEventListener("submit", e => { e.preventDefault(); gonder(sil, $(".dugme", sil), async () => { await iste("/api/hesap-sil", {sifre: sil.sifre.value}); yaz("randevu"); location.replace("/"); }); });
@@ -406,4 +485,11 @@ document.addEventListener("keydown", e => {
     const o = $$("button,a,input,[tabindex]", sohbet), i = o.indexOf(document.activeElement);
     if (e.shiftKey ? i <= 0 : i === o.length - 1) { e.preventDefault(); o[e.shiftKey ? o.length - 1 : 0].focus(); }
   }
+});
+
+/* Ana ekrana ekleme: yalnız tarayıcı uygunsa görünür. */
+addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  const b = $("#ekle");
+  b.hidden = false; b.onclick = async () => { b.hidden = true; await e.prompt(); };
 });

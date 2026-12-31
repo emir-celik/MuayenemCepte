@@ -1,0 +1,10 @@
+{% extends "temel.html" %}
+{% import "parca.html" as p with context %}
+{% block icerik %}
+{{ p.baslik('Evde ön kontrol', 'Muayeneye gitmeden aracınıza bakın. Yaklaşık 10 dakika sürer.', 'kontrol') }}
+<div class="kap blok"><form id="on-kontrol" class="on-kontrol"><div class="on-liste">
+{% for g, l in liste %}<section><h2>{{ g }}</h2>{% for k, ad, nasil in l %}<fieldset class="on-soru" data-ad="{{ ad }}"><legend>{{ ad }}</legend><p>{{ nasil }}</p><div class="secenekler"><label><input type="radio" name="{{ k }}" value="1"><span>Sorun yok</span></label><label><input type="radio" name="{{ k }}" value="0"><span>Sorun var</span></label></div></fieldset>{% endfor %}</section>{% endfor %}</div>
+<aside class="on-sonuc" role="status"><h2 id="on-bas">Kontrole başlayın</h2><p id="on-metin">Her maddeyi deneyip işaretleyin.</p><ul class="liste" id="on-sorun"></ul><p class="dugmeler"><a class="dugme" href="/randevu">Randevu al</a><button type="reset" class="dugme ikinci">Baştan başla</button></p><p class="ipucu">Bu liste resmî muayenenin yerini tutmaz. Fren, direksiyon veya kaçak sorununda önce servise gidin.</p></aside>
+</form>
+<p class="dipnot">Maddeler <a href="{{ kaynak.yonetmelik[1] }}" rel="noopener">Araç Muayene Yönetmeliği</a> ve <a href="{{ kaynak.sss[1] }}" rel="noopener">TÜVTÜRK sorularındaki</a> kontrol konularına göre hazırlandı. İşaretleriniz yalnız bu cihazda durur.</p></div>
+{% endblock %}

@@ -6,11 +6,12 @@
 <ol class="asama" aria-label="Randevu adımları">{% for a in ['Araç','İstasyon','Gün ve saat','Plaka ve onay'] %}<li><button type="button" data-git="{{ loop.index }}">{{ a }}</button></li>{% endfor %}</ol>
 <div class="randevu-ic">
 <form id="randevu-form" novalidate>
-  <section data-adim="1" tabindex="-1"><h2>Hangi araçla geleceksiniz?</h2>{{ p.arac_sec(secili='') }}</section>
+  <section data-adim="1" tabindex="-1"><h2>Hangi araçla geleceksiniz?</h2>{% if kayitli %}<div class="kayitli" role="group" aria-label="Kayıtlı araçlarınız">{% for a in kayitli %}<button type="button" class="dugme ikinci kucuk" data-plaka="{{ a.plaka }}" data-arac="{{ a.arac }}">{{ a.plaka }}, {{ a.arac_ad }}</button>{% endfor %}</div>{% endif %}{{ p.arac_sec(secili='') }}</section>
   <section data-adim="2" tabindex="-1" hidden><h2>Hangi istasyona gideceksiniz?</h2>
-    <div class="soru-kutu dar"><label for="r-il">İl</label><select id="r-il"><option value="">İl seçin</option>{% for i in iller %}<option>{{ i }}</option>{% endfor %}</select></div>
+    <p class="dugmeler yakin-bag"><button type="button" class="dugme ikinci" id="konum">En yakın 3 istasyonu göster</button></p><p id="konum-not" class="ipucu" role="status"></p>
+    <div class="soru-kutu dar"><label for="r-il">veya il seçin</label><select id="r-il"><option value="">İl seçin</option>{% for i in iller %}<option>{{ i }}</option>{% endfor %}</select></div>
     <p class="ipucu" id="r-ist-not">İl seçince istasyonlar burada görünür.</p>
-    <div class="ist-sec">{% for i in istasyonlar %}<label data-il="{{ i.il }}" hidden><input type="radio" name="istasyon" value="{{ i.id }}" data-ad="{{ i.ad }}"><span><strong>{{ i.ad }}</strong>{{ i.adres }}</span></label>{% endfor %}</div></section>
+    <div class="ist-sec">{% for i in istasyonlar %}<label data-il="{{ i.il }}" data-id="{{ i.id }}" data-enlem="{{ i.enlem }}" data-boylam="{{ i.boylam }}"{% if i.yaklasik %} data-yaklasik{% endif %} hidden><input type="radio" name="istasyon" value="{{ i.id }}" data-ad="{{ i.ad }}"><span><strong>{{ i.ad }}</strong>{{ i.adres }}<b class="uzak"></b></span></label>{% endfor %}</div></section>
   <section data-adim="3" tabindex="-1" hidden><h2>Hangi gün ve saat uygun?</h2><div class="tarih-sec" id="r-tarih"></div></section>
   <section data-adim="4" tabindex="-1" hidden><h2>Plakanızı yazın</h2>
     {% if uye %}<div class="soru-kutu"><label for="r-plaka">Araç plakası</label><div class="plaka"><span aria-hidden="true">TR</span><input id="r-plaka" name="plaka" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="45 ASD 23" aria-describedby="r-plaka-not"></div><p id="r-plaka-not" class="ipucu" role="status">İl kodu, harfler ve rakamlar.</p></div>

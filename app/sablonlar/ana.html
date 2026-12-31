@@ -51,7 +51,7 @@
 <section class="kap blok">
   <h2>Muayeneye hazırlanın</h2>
   <ul class="yollar">
-    {% for y, g, a, m in [('/belgeler','belge','Belgelerim','Durumunuza göre yanınıza alacaklarınız'),('/muayene-gunu','kontrol','Muayene günü','Baştan sona altı adımda ne olacağı'),('/istasyonlar','hazirlik','İstasyonlar','81 ilde 220 istasyonun adresi'),('/muayene-gunu#kaldim','uyari','Muayeneden kaldım','1 ay içinde yapmanız gerekenler')] %}
+    {% for y, g, a, m in [('/belgeler','belge','Belgelerim','Durumunuza göre yanınıza alacaklarınız'),('/muayene-gunu','kontrol','Muayene günü','Baştan sona altı adımda ne olacağı'),('/on-kontrol','hazirlik','Evde ön kontrol','Gitmeden önce 10 dakikada kendiniz bakın'),('/istasyonlar','saat','En yakın istasyon','Konumunuza en yakın 3 istasyon'),('/muayene-gunu#kaldim','uyari','Muayeneden kaldım','1 ay içinde yapmanız gerekenler')] %}
     <li><a href="{{ y }}">{{ p.konu(g) }}<strong>{{ a }}</strong><span>{{ m }}</span></a></li>{% endfor %}
   </ul>
 </section>
