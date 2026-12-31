@@ -344,6 +344,16 @@ def _niyet_sec(metin: str, v: Varliklar, d: Durum, t: Tahmin) -> str:
         return "gecikme"
     if t.niyet == "y_ehliyet" and re.search(r"ruhsat|muayene", m):
         return "k_ehliyet"
+    if "taksit" in m and not re.search(r"borc|vergi|mtv|ceza|yapilandir", m):
+        return "k_taksit"
+    if re.search(r"agir kusur\w* .*(?:sur|kullan|eve kadar|yola cik|git)", m) and t.niyet == "konu_disi":
+        return "k_agirla_surus"
+    if re.search(r"\bfren disk\w*|\bdiskler\w* (?:ince|asin)", m) and t.niyet == "konu_disi" and "kac" not in m:
+        return "k_fren"
+    if re.search(r"\bfarlar\w*\b.*\b(?:gecmez|kalir)", m) and t.niyet in ("kontrol", "konu_disi", "agir_kusur"):
+        return "k_far"
+    if re.search(r"\bkislik lastik|\bkis lastig", m) and re.search(r"aralik|ocak|subat|mart|degil|yok", m):
+        return "k_kis_lastigi"
     # Modelin karıştırdığı üç kesin durum kuralla düzeltilir.
     if not (_disi(t.ham_niyet) and t.guven >= 0.8 and "muayene" not in m and not yalin(metin)) and re.search(r"\bne kadar\W*$", m) and (v.arac or "muayene" in m) and not re.search(r"sur|zaman|once|sonra|gec|erken|egzoz|emisyon", m):
         return "ucret"

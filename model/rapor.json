@@ -1,35 +1,43 @@
 {
  "temel_model": "dbmdz/bert-base-turkish-cased",
- "esik": 0.4,
- "egitim_cumlesi": 14179,
- "niyet_sayisi": 121,
+ "esik": 0.34,
+ "egitim_cumlesi": 18933,
+ "niyet_sayisi": 151,
  "sinav": {
   "yazilan": {
    "cumle": 119,
-   "alan_ici_dogruluk": 0.981,
-   "macro_f1": 0.981,
-   "esik_ustu_yanlis_cevap": 0.019,
-   "cevapsiz": 0.0,
-   "konu_disi_yakalama": 0.857
+   "alan_ici_dogruluk": 0.952,
+   "macro_f1": 0.959,
+   "esik_ustu_yanlis_cevap": 0.029,
+   "cevapsiz": 0.019,
+   "konu_disi_yakalama": 1.0
   },
   "resmi": {
    "cumle": 40,
-   "alan_ici_dogruluk": 0.925,
-   "macro_f1": 0.915,
-   "esik_ustu_yanlis_cevap": 0.075,
+   "alan_ici_dogruluk": 1.0,
+   "macro_f1": 1.0,
+   "esik_ustu_yanlis_cevap": 0.0,
    "cevapsiz": 0.0
   },
   "massive": {
    "cumle": 400,
-   "konu_disi_yakalama": 0.982
+   "konu_disi_yakalama": 0.988
   },
   "sacma": {
    "cumle": 30,
-   "konu_disi_yakalama": 0.967
+   "konu_disi_yakalama": 0.9
+  },
+  "genel": {
+   "cumle": 400,
+   "konu_disi_yakalama": 0.998
+  },
+  "komut": {
+   "cumle": 48,
+   "konu_disi_yakalama": 1.0
   },
   "arac_disi": {
    "cumle": 250,
-   "konu_disi_yakalama": 1.0
+   "konu_disi_yakalama": 0.992
   }
  }
 }

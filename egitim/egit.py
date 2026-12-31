@@ -74,12 +74,12 @@ def dogruluk(p, kume, etiketler):
 
 def esik_sec(p_alan, alan, p_disi, etiketler):
     """Alan içi doğru cevapla konu dışını geri çevirmeyi dengeleyen eşik."""
-    d = etiketler.index("konu_disi")
+    disi = np.array([kabul(e, "konu_disi") for e in etiketler])
     en_iyi = (-1.0, 0.5)
     for e in np.arange(0.30, 0.91, 0.02):
         ustunde = (p_alan.max(1) >= e)
         dogru = np.mean([k and kabul(etiketler[i], n) for k, i, (_, n) in zip(ustunde, p_alan.argmax(1), alan) if n != "konu_disi"])
-        red = np.mean((p_disi.max(1) < e) | (p_disi.argmax(1) == d))
+        red = np.mean((p_disi.max(1) < e) | disi[p_disi.argmax(1)])
         en_iyi = max(en_iyi, (float(dogru + red) / 2, float(e)))
     return round(en_iyi[1], 2)
 
@@ -140,7 +140,7 @@ def main():
             s["esik_ustu_yanlis_cevap"] = round(np.mean([x.niyet != "konu_disi" and not kabul(x.niyet, n) for x, n in alan]), 3)
             s["cevapsiz"] = round(np.mean([x.niyet == "konu_disi" for x, _ in alan]), 3)
         if disi:
-            s["konu_disi_yakalama"] = round(np.mean([x.niyet == "konu_disi" for x, _ in disi]), 3)
+            s["konu_disi_yakalama"] = round(np.mean([kabul(x.niyet, "konu_disi") for x, _ in disi]), 3)
         rapor["sinav"][k] = s
         hatalar += [f"{k}: {c} | beklenen {n} | {x.ham_niyet} {x.guven:.2f}" for x, (c, n) in zip(t, kume) if not kabul(x.ham_niyet, n)]
     (CIKTI / "rapor.json").write_text(json.dumps(rapor, ensure_ascii=False, indent=1), encoding="utf-8")

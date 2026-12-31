@@ -5,6 +5,7 @@ import pytest
 from app import asistan, bilgi, randevu
 from app.asistan import Durum
 from app.model import model
+from app.yan import YAN
 
 BUGUN = date(2026, 12, 31)
 
@@ -96,7 +97,7 @@ def test_bozuk_hafiza_temizlenir():
 
 def test_her_konunun_cevabi_ve_kaynagi_var():
     etiket = set(model().etiketler) - {"konu_disi"}
-    assert etiket == set(asistan.BASLIK) | {"selam", "tesekkur"}
+    assert etiket == set(asistan.BASLIK) | {"selam", "tesekkur"} | set(YAN) - {"y_dil"}  # Yabancı dil kuralla bulunur.
     for k in asistan.BASLIK:
         for arac in (None, *bilgi.ARACLAR):
             c = asistan.cevapla("#" + k, Durum(arac=arac), None, bilgi.bugun())
@@ -107,7 +108,7 @@ def test_her_konunun_cevabi_ve_kaynagi_var():
 
 def test_dugme_mesajlari_dogru_konuya_gider():
     """Düğmeye basan kullanıcı başka bir konuya düşmemeli."""
-    beklenen = {"Hangi belgeler lazım?": "belgeler", "Muayenem gecikti ne öderim?": "gecikme", "Muayene ücreti ne kadar?": "ucret", "Ücret ne kadar?": "ucret",
+    beklenen = {"Neler sorabilirim?": "y_yetenek", "Ön camım çatlak geçer mi?": "k_cam", "Hangi belgeler lazım?": "belgeler", "Muayenem gecikti ne öderim?": "gecikme", "Muayene ücreti ne kadar?": "ucret", "Ücret ne kadar?": "ucret",
                 "Başkasının aracını götürebilir miyim?": "baskasi", "LPG'li araç için ne gerekli?": "lpg", "Muayene tarihimi nasıl öğrenirim?": "tarih_sorgu",
                 "Ağır kusur ne demek?": "kusur", "Muayeneden kaldım ne yapacağım?": "tekrar", "Muayeneden önce ne yapmalıyım?": "hazirlik",
                 "Muayene ne kadar sürer?": "sure", "Elektrikli otomobil ücreti ne kadar?": "ucret", "Manisa istasyonları": "istasyon", "Manisa için randevu almak istiyorum": "randevu_al"}

@@ -14,6 +14,10 @@ from egitim.kart_ornekler import DISI_PARCA, DISI_SON, GENEL, PARCA, SAHIP, SON,
 from egitim.ornekler import KONU_DISI_ZOR, ORNEKLER
 from egitim.sinav import GELISTIRME, RESMI, YAZILAN
 from egitim.sinav_net import DISARIDA, GERCEK, YENI, oku
+from egitim.sinav_zor import oku as zor_oku
+from egitim.sinav_zor2 import ZOR2
+from egitim.sinav_zor3 import ZOR3
+from egitim.yan_ornekler import EK_SORU, IKINCI_TUR, KART_SORU, UCUNCU_TUR, YAN_SORU, etiketle
 
 KOK = Path(__file__).resolve().parent.parent
 ARAC = ["araba", "otomobil", "araç", "motosiklet", "motor", "kamyon", "kamyonet", "minibüs", "otobüs", "traktör", "taksi",
@@ -62,11 +66,14 @@ def yerlestir(c, niyet):
 
 def kabul(tahmin, beklenen):
     """Eski sınavlar genel konu adlarıyla etiketli: o konunun altındaki kart da doğru sayılır."""
+    if tahmin.startswith("y_"):  # Yan konular eski sınavlarda "konu_disi", tanışma cümleleri "selam" diye etiketli.
+        return beklenen in (tahmin, "konu_disi") or beklenen == "selam" and tahmin in ("y_kimsin", "y_yetenek", "y_sohbet")
     return tahmin == beklenen or tahmin in KARTLAR and beklenen in KARTLAR[tahmin].ust
 
 def kumeler(kopya=7, tohum=7):
     r = random.Random(tohum)
     disi = json.loads((KOK / "data" / "konu_disi.json").read_text(encoding="utf-8"))
+    genel = json.loads((KOK / "data" / "genel_disi.json").read_text(encoding="utf-8"))
     sinav = {
         "yazilan": [(duzelt(c), n) for n, cs in YAZILAN.items() for c in cs],
         "resmi": [(duzelt(c), n) for c, n in RESMI],
@@ -75,6 +82,9 @@ def kumeler(kopya=7, tohum=7):
     sinav["sacma"] = [(duzelt(c), "konu_disi") for c in SACMA_SINAV]
     sinav_metin = [ascii_yap(c) for k in ("yazilan", "resmi", "sacma") for c, _ in sinav[k]]
     sinav_metin += [ascii_yap(duzelt(c)) for c, _ in oku(YENI) + oku(GERCEK)] + [ascii_yap(duzelt(c)) for c in DISARIDA]
+    sinav_metin += [ascii_yap(duzelt(c)) for c, _ in zor_oku() + zor_oku(ZOR2) + zor_oku(ZOR3)]
+    sinav["genel"] = [(duzelt(c), "konu_disi") for c in genel["test"]]
+    sinav["komut"] = [(duzelt(c), "konu_disi") for c in genel["komut_test"]]
     sinav_metin += [ascii_yap(duzelt(c)) for cs in GELISTIRME.values() for c in cs]
 
     def sizar(c):
@@ -93,9 +103,17 @@ def kumeler(kopya=7, tohum=7):
     for n, cs in ORNEKLER.items():
         for c in cs + EK[n].split("|"):
             kaynak.setdefault(yerlestir(c, n), []).append(c)
-    for n, s in GENEL.items():
-        kaynak[n] += s.split("|")
-    for niyet, cumleler in {**kaynak, "konu_disi": KONU_DISI_ZOR + SACMA_EGITIM}.items():
+    for ek in (GENEL, YAN_SORU, KART_SORU, EK_SORU, IKINCI_TUR, UCUNCU_TUR):
+        for n, s in ek.items():
+            kaynak.setdefault(n, []).extend(s.split("|"))
+    kaynak["konu_disi"] = KONU_DISI_ZOR + SACMA_EGITIM
+    # Yeni yan konulara taşınanlar eski konularında kalırsa model iki farklı cevap öğrenir.
+    for n in ("konu_disi", "selam"):
+        for c in list(kaynak[n]):
+            if (yeni := etiketle(c, n)) != n:
+                kaynak[n].remove(c)
+                kaynak.setdefault(yeni, []).append(c)
+    for niyet, cumleler in kaynak.items():
         temiz = [c for c in cumleler if not sizar(c)]
         atilan += [c for c in cumleler if c not in temiz]
         r.shuffle(temiz)
@@ -119,9 +137,11 @@ def kumeler(kopya=7, tohum=7):
     arac_disi = json.loads((KOK / "data" / "arac_disi.json").read_text(encoding="utf-8"))
     sinav["arac_disi"] = [(duzelt(c), "konu_disi") for c in arac_disi["test"]]
     uretilen = [f"{p} {s}" for p in DISI_PARCA for s in r.sample(DISI_SON, 5)]
-    egitim += [(duzelt(boz(c, r)), "konu_disi") for c in uretilen if not sizar(c)]
-    egitim += [(duzelt(c), "konu_disi") for c in disi["train"] + arac_disi["train"] if not sizar(c)]
-    gelistirme_disi = [(duzelt(c), "konu_disi") for c in disi["dev"] + arac_disi["dev"] + SACMA_GELISTIRME]
-    egitim = sorted(set(egitim))
+    egitim += [(duzelt(boz(c, r)), "y_ariza") for c in uretilen if not sizar(c)]
+    egitim += [(duzelt(c), etiketle(c, "konu_disi")) for c in disi["train"] + arac_disi["train"] + genel["train"] if not sizar(c)]
+    egitim += [(duzelt(c), "y_komut") for c in genel["komut_train"] if not sizar(c)]
+    gelistirme_disi = [(duzelt(c), "konu_disi") for c in disi["dev"] + arac_disi["dev"] + genel["dev"] + SACMA_GELISTIRME]
+    ozel = {c for c, n in egitim if n != "konu_disi"}
+    egitim = sorted({(c, n) for c, n in egitim if n != "konu_disi" or c not in ozel})
     r.shuffle(egitim)
     return egitim, gelistirme, gelistirme_disi, sinav, atilan
