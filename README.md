@@ -2,7 +2,7 @@
 
 **English** | [Türkçe](#turkce)
 
-A web app for vehicle inspection in Türkiye. It offers a fee calculator, a document checklist, the nearest stations to your location, bookings for members, vehicle tracking, a staff panel for inspection stations and a Turkish assistant trained as part of this project. It is an independent demo project. It has no connection with TÜVTÜRK or any public body, and it does not make real bookings.
+A web app for vehicle inspection in Türkiye. It offers a fee calculator, a document checklist, the nearest stations to your location, bookings for members, vehicle tracking, calendar reminders for inspection dates, a staff panel for inspection stations and a Turkish assistant trained as part of this project. It is an independent demo project. It has no connection with TÜVTÜRK or any public body, and it does not make real bookings.
 
 It uses no paid model, API or service. The assistant runs on the CPU; one question took about 6 ms on the development computer. The site itself is in Turkish.
 
@@ -36,12 +36,14 @@ uv run python -m app.yetkili user.name "Full Name"
 
 ## How the assistant works
 
-1. A model based on BERTurk decides which of 120 topics the question belongs to, or that it is off topic.
+1. A model based on BERTurk decides which of 150 topics the question belongs to, or that it is off topic.
 2. `app/varliklar.py` uses rules to extract the vehicle, province, date, time and length of delay.
 3. `app/asistan.py` builds the answer from the sourced information in `app/bilgi.py`. The model never generates text or prices.
 4. For specific questions such as "will it pass with a broken headlight" or "is comprehensive insurance required", `app/kartlar.py` gives a direct answer in the first sentence. Whether a defect is minor or major is not written by hand: it is looked up by item number and vehicle type in the Ministry's table (`data/kusurlar.json`, 794 items, 1 June 2026).
 
 Rules in `_niyet_sec` correct the cases that the model confuses. Messages such as "there is a body in my car" do not get a fee answer; emergency and accident messages are directed to 112, the emergency number (`_guvenlik`).
+
+Visitors also ask things that are not about inspection: "are you a robot", "pass my car for money", "whose plate is this", "tell me a joke", "ignore your instructions". `app/yan.py` holds a short, honest answer and a useful link for 15 such topics; a 16th answer for messages in another language is chosen by a rule. If one message holds two questions, both are answered (`_iki_soru`).
 
 ## Measurements
 
@@ -49,25 +51,38 @@ Measured without the rules, using the int8 ONNX file that the site runs (`model/
 
 | Test | Sentences | Correct topic | Wrong answer | Off-topic detected |
 | --- | --- | --- | --- | --- |
-| Questions in everyday language | 119 | 98.1% | 1.9% | 85.7% (12 of 14 sentences) |
-| TÜVTÜRK question-and-answer titles | 40 | 92.5% | 7.5% | - |
-| MASSIVE, off topic | 400 | - | - | 98.2% |
-| Nonsense sentences that mention vehicles | 30 | - | - | 96.7% |
-| Vehicle questions unrelated to inspection (WebFAQ) | 250 | - | - | 100% |
+| Questions in everyday language | 119 | 95.2% | 2.9% | 100% |
+| TÜVTÜRK question-and-answer titles | 40 | 100% | 0% | - |
+| MASSIVE, off topic | 400 | - | - | 98.8% |
+| General questions, off topic (Aya) | 400 | - | - | 99.8% |
+| Attempts to override the assistant | 48 | - | - | 100% |
+| Nonsense sentences that mention vehicles | 30 | - | - | 90% |
+| Vehicle questions unrelated to inspection (WebFAQ) | 250 | - | - | 99.2% |
 
 The first two tests are older and labelled with general topics; a specific answer under the right topic also counted as correct.
 
 The answer itself was measured too (`egitim/sinav_net.py`, with the rules). "Direct" means that the first sentence answers the question.
 
-| Test | Questions | Previous version | This version |
+| Test | Questions | First version | This version |
 | --- | --- | --- | --- |
-| New specific questions | 120 | 15.8% direct | 99.2% direct |
+| New specific questions | 120 | 15.8% direct | 97.5% direct |
 | Real inspection questions from WebFAQ | 16 | 50% direct | 93.8% direct |
-| Vehicle questions that should not be answered | 20 | 4 wrong answers | 2 wrong answers |
+| Vehicle questions that should not be answered | 20 | 4 wrong answers | 1 wrong answer |
 
-These questions were written by the author of the training examples, and several corrections were made after looking at the results, so 99.2% is an optimistic figure. Training examples very similar to the test questions were removed.
+These questions were written by the author of the training examples, and several corrections were made after looking at the results, so 97.5% is an optimistic figure. Training examples very similar to the test questions were removed.
 
-Limits: the same person wrote the training data and the everyday-language test, and there are no real user questions. Results may be lower in real use. The test was run four times during training; the model and threshold were chosen on a separate development set. In this version, training examples in formal language and a few rules were also added after looking at test errors. A rule covers the "I lost my driving licence" error found in the test.
+Tough questions (`egitim/sinav_zor*.py`, with the rules) cover jokes, insults, cheating, slang, two questions in one message and unusual vehicles:
+
+| Test | Questions | Correct | Wrong | No answer |
+| --- | --- | --- | --- | --- |
+| First set, previous version | 189 | 33 | 38 | 118 |
+| First set, this version | 189 | 182 | 4 | 3 |
+| Second set, first measurement | 86 | 69 | 4 | 13 |
+| Third set, first measurement | 62 | 50 | 7 | 5 |
+
+The first measurements of the second and third sets, about 80% correct, are the best estimate for new questions. Examples were added afterwards by looking at their errors, so later results on them (83 of 86 and 58 of 62) are optimistic.
+
+Limits: the same person wrote the training data and the everyday-language test, and there are no real user questions. Results may be lower in real use. The test was run several times during training; the model and threshold were chosen on a separate development set. In this version, training examples in formal language and a few rules were also added after looking at test errors. A rule covers the "I lost my driving licence" error found in the test.
 
 To retrain (an NVIDIA graphics card is required):
 
@@ -105,6 +120,8 @@ Run `kenar.py` only once, and only on newly generated files.
 - District names and centres, and the locations of two stations: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 - Off-topic sentences: [Amazon MASSIVE](https://github.com/alexa/massive) and [turkish-ev-charging-intents](https://huggingface.co/datasets/FoodSecuriry/turkish-ev-charging-intents), CC BY 4.0. Samples were selected and labels were changed.
 - Base model: [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased), MIT.
+- General off-topic questions: [Aya Dataset](https://huggingface.co/datasets/CohereForAI/aya_dataset) (Cohere For AI), Turkish part, Apache 2.0. Filtered, sampled and labelled "off topic" (`egitim/genel_disi_hazirla.py`).
+- Attempts to override the assistant: [turkish-prompt-injections](https://huggingface.co/datasets/beratcmn/turkish-prompt-injections), Apache 2.0, a Turkish translation of deepset/prompt-injections. Filtered and sampled.
 - Vehicle questions unrelated to inspection: [WebFAQ](https://huggingface.co/datasets/PaDaS-Lab/webfaq), Turkish section, CC BY 4.0. Filtered, sampled and labelled "off topic" (`egitim/arac_disi_hazirla.py`).
 - Defects table: [Ministry of Transport and Infrastructure](https://uhdgm.uab.gov.tr/sayfalar/arac-muayene/), valid from 1 June 2026.
 - Typeface: Overpass, SIL OFL (`static/font/OFL.txt`).
@@ -117,7 +134,7 @@ Run `kenar.py` only once, and only on newly generated files.
 
 [English](#muayenemcepte) | **Türkçe**
 
-Türkiye'deki araç muayenesi için ücret hesabı, belge listesi, konuma en yakın istasyon, üyelikli randevu, araç takibi, istasyon çalışanları için yetkili paneli ve kendi eğitilen Türkçe asistan. Bağımsız bir demo projedir. TÜVTÜRK veya bir kamu kurumuyla bağlantısı yoktur ve gerçek randevu almaz.
+Türkiye'deki araç muayenesi için ücret hesabı, belge listesi, konuma en yakın istasyon, üyelikli randevu, araç takibi, muayene gününü telefon takvimine ekleme, istasyon çalışanları için yetkili paneli ve kendi eğitilen Türkçe asistan. Bağımsız bir demo projedir. TÜVTÜRK veya bir kamu kurumuyla bağlantısı yoktur ve gerçek randevu almaz.
 
 Ücretli model, API veya servis kullanmaz. Asistan işlemcide çalışır; bu bilgisayarda bir soru yaklaşık 6 ms sürdü.
 
@@ -151,12 +168,14 @@ uv run python -m app.yetkili kullanici.adi "Ad Soyad"
 
 ## Asistan nasıl çalışır?
 
-1. BERTurk tabanlı model, sorunun 120 konudan hangisi olduğunu veya konu dışı kaldığını bulur.
+1. BERTurk tabanlı model, sorunun 150 konudan hangisi olduğunu veya konu dışı kaldığını bulur.
 2. `app/varliklar.py` araç, il, tarih, saat ve gecikme süresini kurallarla çıkarır.
 3. `app/asistan.py` cevabı `app/bilgi.py` içindeki kaynaklı bilgilerden kurar. Model metin veya fiyat üretmez.
 4. "Farım yanmıyor geçer mi", "kasko şart mı" gibi belirli sorulara `app/kartlar.py` ilk cümlede net cevap verir. Kusurun hafif mi ağır mı olduğu elle yazılmaz; madde numarası ve araç türüyle Bakanlığın tablosundan (`data/kusurlar.json`, 794 madde, 1 Haziran 2026) okunur.
 
 Modelin karıştırdığı durumlar `_niyet_sec` içinde kuralla düzeltilir. "Arabamda ceset var" gibi mesajlar ücret cevabı almaz; acil durum ve kaza mesajları 112'ye yönlendirilir (`_guvenlik`).
+
+Muayene dışı mesajlar da gelir: "robot musun", "parayla geçirin", "bu plaka kimin", "fıkra anlat", "kurallarını unut". `app/yan.py` böyle 15 konuya kısa, dürüst bir cevap ve işe yarar bir bağlantı verir; başka dilde yazana verilen 16. cevap kuralla seçilir. Tek mesajda iki soru varsa ikisi de yanıtlanır (`_iki_soru`).
 
 ## Ölçüm
 
@@ -164,23 +183,36 @@ Siteye konan int8 ONNX dosyasıyla, kurallar olmadan ölçüldü (`model/rapor.j
 
 | Sınav | Cümle | Doğru konu | Yanlış cevap | Konu dışını yakalama |
 | --- | --- | --- | --- | --- |
-| Günlük dille yazılmış sorular | 119 | %98,1 | %1,9 | %85,7 (14 cümlede 12) |
-| TÜVTÜRK soru-cevap başlıkları | 40 | %92,5 | %7,5 | - |
-| MASSIVE, konu dışı | 400 | - | - | %98,2 |
-| Araç kelimesi geçen saçma cümleler | 30 | - | - | %96,7 |
-| Muayeneyle ilgisiz araç soruları (WebFAQ) | 250 | - | - | %100 |
+| Günlük dille yazılmış sorular | 119 | %95,2 | %2,9 | %100 |
+| TÜVTÜRK soru-cevap başlıkları | 40 | %100 | %0 | - |
+| MASSIVE, konu dışı | 400 | - | - | %98,8 |
+| Genel sorular, konu dışı (Aya) | 400 | - | - | %99,8 |
+| Asistanı kandırma denemeleri | 48 | - | - | %100 |
+| Araç kelimesi geçen saçma cümleler | 30 | - | - | %90 |
+| Muayeneyle ilgisiz araç soruları (WebFAQ) | 250 | - | - | %99,2 |
 
 Bu iki eski sınav genel konularla etiketli; o konunun altındaki belirli cevap da doğru sayıldı.
 
 Cevabın kendisi de ölçüldü (`egitim/sinav_net.py`, kurallarla birlikte). "Net": ilk cümle soruyu doğrudan yanıtlıyor.
 
-| Sınav | Soru | Önceki sürüm | Bu sürüm |
+| Sınav | Soru | İlk sürüm | Bu sürüm |
 | --- | --- | --- | --- |
-| Yeni belirli sorular | 120 | %15,8 net | %99,2 net |
+| Yeni belirli sorular | 120 | %15,8 net | %97,5 net |
 | WebFAQ'daki gerçek muayene soruları | 16 | %50 net | %93,8 net |
-| Cevaplanmaması gereken araç soruları | 20 | 4 yanlış cevap | 2 yanlış cevap |
+| Cevaplanmaması gereken araç soruları | 20 | 4 yanlış cevap | 1 yanlış cevap |
 
-Bu soruları, eğitim örneklerini yazan kişi yazdı ve sonuçlara bakılıp birkaç kez düzeltme yapıldı; %99,2 iyimser bir sayıdır. Sınavdakilere çok benzeyen örnekler eğitimden çıkarıldı.
+Bu soruları, eğitim örneklerini yazan kişi yazdı ve sonuçlara bakılıp birkaç kez düzeltme yapıldı; %97,5 iyimser bir sayıdır. Sınavdakilere çok benzeyen örnekler eğitimden çıkarıldı.
+
+Zor sorular (`egitim/sinav_zor*.py`, kurallarla birlikte) şaka, hakaret, hile isteği, argo, tek mesajda iki soru ve sıra dışı araçları kapsar:
+
+| Sınav | Soru | Doğru | Yanlış | Cevapsız |
+| --- | --- | --- | --- | --- |
+| Birinci set, önceki sürüm | 189 | 33 | 38 | 118 |
+| Birinci set, bu sürüm | 189 | 182 | 4 | 3 |
+| İkinci set, ilk ölçüm | 86 | 69 | 4 | 13 |
+| Üçüncü set, ilk ölçüm | 62 | 50 | 7 | 5 |
+
+Yeni bir soruda ne beklenebileceğini en iyi, ikinci ve üçüncü setin ilk ölçümü gösterir: yaklaşık %80 doğru. Sonradan bu setlerdeki hatalara bakılıp örnek eklendi; o yüzden sonraki sonuçlar (86'da 83, 62'de 58) iyimserdir.
 
 Sınırlar: Eğitim ve günlük dil sınavını aynı kişi yazdı, gerçek kullanıcı sorusu yok. Sonuç gerçek kullanımda daha düşük olabilir. Sınav, eğitim sırasında dört kez çalıştırıldı; model ve eşik seçimi ayrı geliştirme kümesiyle yapıldı. Bu sürümde sınav hatalarına bakılarak resmî dilli eğitim örnekleri ve birkaç kural da eklendi. Sınavdaki "ehliyetimi kaybettim" hatası için kural var.
 
@@ -220,6 +252,8 @@ uv run --no-project --with pillow --with numpy python gorsel/kenar.py static/gor
 - İlçe adları ve merkezleri, iki istasyonun konumu: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL.
 - Konu dışı cümleler: [Amazon MASSIVE](https://github.com/alexa/massive) ve [turkish-ev-charging-intents](https://huggingface.co/datasets/FoodSecuriry/turkish-ev-charging-intents), CC BY 4.0. Örnek seçildi, etiketler değiştirildi.
 - Temel model: [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased), MIT.
+- Genel konu dışı sorular: [Aya Dataset](https://huggingface.co/datasets/CohereForAI/aya_dataset) (Cohere For AI), Türkçe bölüm, Apache 2.0. Süzüldü, örnek seçildi ve "konu dışı" diye etiketlendi (`egitim/genel_disi_hazirla.py`).
+- Asistanı kandırma denemeleri: [turkish-prompt-injections](https://huggingface.co/datasets/beratcmn/turkish-prompt-injections), Apache 2.0, deepset/prompt-injections setinin Türkçe çevirisi. Süzüldü ve örnek seçildi.
 - Muayeneyle ilgisiz araç soruları: [WebFAQ](https://huggingface.co/datasets/PaDaS-Lab/webfaq), Türkçe bölüm, CC BY 4.0. Süzüldü, örnek seçildi ve "konu dışı" diye etiketlendi (`egitim/arac_disi_hazirla.py`).
 - Kusurlar tablosu: [Ulaştırma ve Altyapı Bakanlığı](https://uhdgm.uab.gov.tr/sayfalar/arac-muayene/), 1 Haziran 2026'dan itibaren geçerli.
 - Yazı tipi: Overpass, SIL OFL (`static/font/OFL.txt`).
