@@ -1,0 +1,19 @@
+{% extends "temel.html" %}
+{% import "parca.html" as p with context %}
+{% block icerik %}
+{{ p.baslik('Yanıma ne almalıyım?', 'Soruları cevaplayın, yalnız size gereken belgeler listelensin.', 'belge') }}
+<div class="kap blok iki-bolum">
+<form id="belge-form">
+  <fieldset class="soru-kutu"><legend>Aracınız</legend>{{ p.arac_sec(sinif='sik') }}</fieldset>
+  {{ p.secenek('yakit', 'Yakıtı ne?', yakit.items(), 'benzin') }}
+  {{ p.secenek('ruhsat', 'Ruhsatınız nerede?', ruhsat.items(), 'var') }}
+  <div class="yan">{{ p.secenek('baskasi', 'Aracı kim götürecek?', [('false','Sahibi'),('true','Başkası')], 'false') }}
+  {{ p.secenek('tadilat', 'Araçta değişiklik yapıldı mı?', [('false','Hayır'),('true','Evet')], 'false') }}</div>
+</form>
+<div class="belge-sonuc" id="belge-sonuc" aria-live="polite">
+  {% for g, b in [('al','Yanınıza alın'),('tamamla','Gitmeden tamamlayın')] %}<section><h2>{{ b }}</h2><ul data-grup="{{ g }}">{% for x in liste if x.grup == g %}<li><strong>{{ x.ad }}</strong>{{ x.aciklama }}</li>{% endfor %}</ul></section>{% endfor %}
+  <p class="dugmeler"><button type="button" class="dugme ikinci" id="yazdir">Listeyi yazdır</button><a class="dugme" href="/randevu">Randevu al</a></p>
+</div>
+</div>
+<div class="kap"><p class="dipnot">Belgelerin aslını götürün. Yalnız egzoz ölçümü için ruhsat ve kimlik yeterli, randevu gerekmez. Kaynak: <a href="{{ kaynak.belge[1] }}" rel="noopener">{{ kaynak.belge[0] }}</a>, <a href="{{ kaynak.sss[1] }}" rel="noopener">{{ kaynak.sss[0] }}</a>.</p></div>
+{% endblock %}

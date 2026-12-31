@@ -1,0 +1,27 @@
+{% extends "temel.html" %}
+{% import "parca.html" as p with context %}
+{% block icerik %}
+<div class="kap blok randevu">
+<h1>Randevu al</h1>
+<ol class="asama" aria-label="Randevu adımları">{% for a in ['Araç','İstasyon','Gün ve saat','Plaka ve onay'] %}<li><button type="button" data-git="{{ loop.index }}">{{ a }}</button></li>{% endfor %}</ol>
+<div class="randevu-ic">
+<form id="randevu-form" novalidate>
+  <section data-adim="1" tabindex="-1"><h2>Hangi araçla geleceksiniz?</h2>{{ p.arac_sec(secili='') }}</section>
+  <section data-adim="2" tabindex="-1" hidden><h2>Hangi istasyona gideceksiniz?</h2>
+    <div class="soru-kutu dar"><label for="r-il">İl</label><select id="r-il"><option value="">İl seçin</option>{% for i in iller %}<option>{{ i }}</option>{% endfor %}</select></div>
+    <p class="ipucu" id="r-ist-not">İl seçince istasyonlar burada görünür.</p>
+    <div class="ist-sec">{% for i in istasyonlar %}<label data-il="{{ i.il }}" hidden><input type="radio" name="istasyon" value="{{ i.id }}" data-ad="{{ i.ad }}"><span><strong>{{ i.ad }}</strong>{{ i.adres }}</span></label>{% endfor %}</div></section>
+  <section data-adim="3" tabindex="-1" hidden><h2>Hangi gün ve saat uygun?</h2><div class="tarih-sec" id="r-tarih"></div></section>
+  <section data-adim="4" tabindex="-1" hidden><h2>Plakanızı yazın</h2>
+    {% if uye %}<div class="soru-kutu"><label for="r-plaka">Araç plakası</label><div class="plaka"><span aria-hidden="true">TR</span><input id="r-plaka" name="plaka" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="45 ASD 23" aria-describedby="r-plaka-not"></div><p id="r-plaka-not" class="ipucu" role="status">İl kodu, harfler ve rakamlar.</p></div>
+    <p>Randevu <strong>{{ uye.ad }}</strong> adına kaydedilecek.</p>{% if demo_uyari %}<p>Bu randevu istasyona iletilmez.</p>{% endif %}
+    {% else %}<p>Randevuyu tamamlamak için üye olun. Yaptığınız seçimler kaybolmaz.</p><p class="dugmeler"><a class="dugme" href="/kayit?sonra=/randevu">Kayıt ol</a><a class="dugme ikinci" href="/giris?sonra=/randevu">Hesabım var, giriş yap</a></p>{% endif %}</section>
+  <p class="hata" role="alert"></p>
+  <p class="dugmeler ileri-geri"><button type="button" class="dugme ikinci" id="geri" hidden>Geri</button><button type="submit" class="dugme" id="ileri">Devam et</button></p>
+</form>
+<aside class="ozet" aria-label="Randevu özeti"><img id="o-gorsel" src="/static/gorsel/konu-takvim.webp?v={{ surum }}" data-surum="{{ surum }}" alt="" width="720" height="480"><h2>Randevunuz</h2>
+<dl class="satirlar"><div><dt>Araç</dt><dd id="o-arac">Seçilmedi</dd></div><div><dt>İstasyon</dt><dd id="o-istasyon">Seçilmedi</dd></div><div><dt>Gün</dt><dd id="o-gun">Seçilmedi</dd></div><div><dt>Saat</dt><dd id="o-saat">Seçilmedi</dd></div><div id="o-ucret-satir" hidden><dt>Muayene ücreti</dt><dd id="o-ucret"></dd></div></dl><p class="ipucu" id="o-not" hidden></p></aside>
+</div>
+<section id="randevu-tamam" class="tamam" tabindex="-1" hidden>{{ p.konu('sonuc') }}<div><h2>Randevunuz alındı</h2><dl class="satirlar" id="tamam-liste"></dl><p>15-20 dakika erken gidin. Randevunuzu Hesabım sayfasından değiştirebilirsiniz.</p><p class="dugmeler"><a class="dugme" href="/hesabim">Hesabıma git</a><a class="dugme ikinci" href="/belgeler">Belgelerimi hazırla</a></p></div></section>
+</div>
+{% endblock %}

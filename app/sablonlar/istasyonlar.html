@@ -1,0 +1,13 @@
+{% extends "temel.html" %}
+{% import "parca.html" as p with context %}
+{% block icerik %}
+{{ p.baslik('Muayene istasyonları', '81 ilde ' ~ istasyonlar|length ~ ' istasyon. İlinizi seçin, haritada açın veya randevu alın.', 'hazirlik') }}
+<div class="kap blok">
+<form id="ist-form" class="yan suzgec">
+<div class="soru-kutu"><label for="i-il">İl</label><select id="i-il"><option value="">Tüm iller</option>{% for i in iller %}<option{% if i == secili %} selected{% endif %}>{{ i }}</option>{% endfor %}</select></div>
+<div class="soru-kutu"><label for="i-ara">İlçe veya ad</label><input id="i-ara" type="search" placeholder="Örnek: Akhisar" maxlength="40"></div></form>
+<p id="ist-sayi" class="sayi" role="status"></p>
+<ul class="istasyonlar" id="ist-liste">{% for i in istasyonlar %}<li class="kart" data-il="{{ i.il }}"{% if secili and i.il != secili %} hidden{% endif %}><h2>{{ i.ad }}</h2><p>{{ i.adres }}</p><p class="dugmeler"><a class="dugme kucuk" href="/randevu?istasyon={{ i.id }}">Randevu al<span class="gizli">: {{ i.ad }}</span></a><a class="dugme kucuk ikinci" href="https://www.google.com/maps/search/?api=1&query={{ (i.ad ~ ' araç muayene istasyonu ' ~ i.adres)|urlencode }}" rel="noopener noreferrer" target="_blank">Haritada aç<span class="gizli">: {{ i.ad }}</span></a></p></li>{% endfor %}</ul>
+<p class="dipnot">Kamyon, otobüs veya motosiklet götürecekseniz istasyonun kabul ettiğini <a href="tel:08502228888">{{ cagri }}</a> numarasından sorun. Gezici istasyonlar listede yok. Kaynak: <a href="{{ kaynak.istasyon[1] }}" rel="noopener">{{ kaynak.istasyon[0] }}</a>.</p>
+</div>
+{% endblock %}

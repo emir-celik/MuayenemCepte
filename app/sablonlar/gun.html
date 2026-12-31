@@ -1,0 +1,26 @@
+{% extends "temel.html" %}
+{% import "parca.html" as p with context %}
+{% block icerik %}
+{{ p.baslik('Muayene günü ne olacak?', 'Hazırlıktan sonuca kadar altı kısa adım.', 'kontrol') }}
+<div class="kap blok">
+<ol class="adimlar">
+{% for g, a, z, l in [
+ ('hazirlik','Aracınıza bakın','1 hafta önce',['Vergi ve ceza borcunuzu ödeyin.','Far, sinyal, silecek ve kornayı deneyin.','Lastikleri kontrol edin. Fren sorunu varsa servise gidin.']),
+ ('belge','Belgeleri alın','Evden çıkmadan',['Ruhsat ve kimliğinizi yanınıza alın.','Bagajı boşaltın.','Stepne, yangın tüpü, ilk yardım seti ve reflektör yerinde olsun.']),
+ ('saat','Erken gidin','15-20 dakika önce',['Randevu saatinden önce istasyonda olun.','Gecikecekseniz 0 850 222 8888 numarasını arayın.']),
+ ('para','Kaydolun ve ödeyin','İstasyonda',['Görevli belge ve borç durumuna bakar.','Ücreti nakit veya kartla ödersiniz.','Egzoz ölçümünüz yoksa sabit istasyonlarda yaptırabilirsiniz.']),
+ ('kontrol','Araç kontrol edilir','10-60 dakika',['Fren, direksiyon, far, lastik ve alt kısım kontrol edilir.','Süre araç türüne göre değişir.']),
+ ('sonuc','Raporu alın','Muayene bitince',['Görevli sonucu söyler ve raporu verir.','Sonucun anlamını aşağıda bulabilirsiniz.'])] %}
+<li>{{ p.konu(g) }}<div><p class="zaman">{{ z }}</p><h2>{{ a }}</h2><ul class="liste">{% for m in l %}<li>{{ m }}</li>{% endfor %}</ul></div></li>{% endfor %}
+</ol></div>
+<section class="acik-zemin"><div class="kap blok"><h2>Sonuç ne anlama geliyor?</h2>
+<div class="kartlar uc">
+<div class="kart isik yesil"><h3>Geçtiniz</h3><p class="alt-ad">Kusursuz veya hafif kusurlu</p><p>Araç muayeneyi geçti. Hafif kusur yazıyorsa yine de giderin.</p></div>
+<div class="kart isik sari-isik"><h3>Tekrar gelin</h3><p class="alt-ad">Ağır kusurlu</p><p>1 ay içinde tamir ettirip yeniden gelin. Bu sürede aracı kullanmamanız önerilir.</p></div>
+<div class="kart isik kirmizi"><h3>Yola çıkmayın</h3><p class="alt-ad">Emniyetsiz</p><p>Araç tamir edilip muayeneyi geçene kadar trafikte sürülemez.</p></div>
+</div></div></section>
+<section class="kap blok donem" id="kaldim">{{ p.konu('uyari') }}<div><h2>Muayeneden kaldıysanız</h2>
+<ol class="sirali"><li><strong>Raporu okuyun.</strong> Yazılı kusurları servise gösterin.</li><li><strong>1 ay içinde tekrar gidin.</strong> İlk tekrar ücretsizdir. Başka istasyona da gidebilirsiniz.</li><li><strong>Eski raporu götürün.</strong> Yazılı kusurlara yeniden bakılır.</li></ol>
+<p>1 ayı geçirirseniz ücreti yeniden ödersiniz. Egzozdan kaldıysanız ücretsiz tekrar aynı istasyonda yapılır; 7. günden sonra trafiğe çıkmanıza izin verilmez.</p></div></section>
+<div class="kap"><p class="dipnot">Kaynak: <a href="{{ kaynak.yonetmelik[1] }}" rel="noopener">{{ kaynak.yonetmelik[0] }}</a>, <a href="{{ kaynak.periyot[1] }}" rel="noopener">{{ kaynak.periyot[0] }}</a>, <a href="{{ kaynak.egzoz[1] }}" rel="noopener">{{ kaynak.egzoz[0] }}</a>. Araç bakımı ve erken gitme maddeleri bizim önerimizdir.</p></div>
+{% endblock %}

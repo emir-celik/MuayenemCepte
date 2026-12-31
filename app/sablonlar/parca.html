@@ -1,0 +1,9 @@
+{% macro arac_sec(secili='otomobil', ad='arac', sinif='') %}
+<div class="araclar {{ sinif }}">{% for k, a in araclar.items() %}
+<label class="arac"><input type="radio" name="{{ ad }}" value="{{ k }}" data-ad="{{ a.ad }}" data-egzoz="{{ 1 if a.egzoz else '' }}"{% if k == secili %} checked{% endif %}><span><img src="/static/gorsel/arac-{{ k }}.webp?v={{ surum }}" alt="" width="720" height="480" loading="lazy">{{ a.ad }}</span></label>{% endfor %}</div>
+{% endmacro %}
+{% macro secenek(ad, soru, liste, secili=None, ek='') %}
+<fieldset class="soru-kutu" data-soru="{{ ad }}"{{ ek }}><legend>{{ soru }}</legend><div class="secenekler">{% for k, a in liste %}<label><input type="radio" name="{{ ad }}" value="{{ k }}"{% if k == secili %} checked{% endif %}><span>{{ a }}</span></label>{% endfor %}</div></fieldset>
+{% endmacro %}
+{% macro konu(ad, sinif='') %}<img class="{{ sinif }}" src="/static/gorsel/konu-{{ ad }}.webp?v={{ surum }}" alt="" width="900" height="680" loading="lazy">{% endmacro %}
+{% macro baslik(h, p, gorsel) %}<header class="sayfa-bas"><div class="kap"><div><h1>{{ h }}</h1><p>{{ p }}</p></div>{{ konu(gorsel) }}</div></header>{% endmacro %}

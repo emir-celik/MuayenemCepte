@@ -1,0 +1,9 @@
+{% extends "temel.html" %}
+{% import "parca.html" as p with context %}
+{% block icerik %}
+<div class="kap blok sorular"><div class="soru-bas"><h1>Sık sorulan sorular</h1><div class="soru-kutu"><label for="s-ara">Sorularda ara</label><input id="s-ara" type="search" maxlength="40" placeholder="Örnek: ruhsat"></div></div>
+<nav class="konular" aria-label="Soru konuları">{% for k, ad, g, _ in sorular %}<a href="#{{ k }}">{{ p.konu(g) }}{{ ad }}</a>{% endfor %}</nav>
+<p id="s-sayi" class="sayi" role="status"></p>
+{% for k, ad, g, basliklar in sorular %}<section class="konu" id="{{ k }}" tabindex="-1"><h2>{{ ad }}</h2><div class="alt-konular">{% for b, liste in basliklar %}<div class="alt-konu"><h3>{{ b }}</h3>{% for s, c, m in liste %}<div class="soru"><h4>{{ s }}</h4><p>{{ c }}</p>{% if m %}<details><summary>Ayrıntı<span class="gizli">: {{ s }}</span></summary><ul class="liste">{% for x in m %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}</div>{% endfor %}</div>{% endfor %}</div></section>{% endfor %}
+<p class="dipnot">Kaynak: <a href="{{ kaynak.sss[1] }}" rel="noopener">{{ kaynak.sss[0] }}</a>, <a href="{{ kaynak.yonetmelik[1] }}" rel="noopener">{{ kaynak.yonetmelik[0] }}</a>. Aradığınızı bulamadıysanız sağ alttaki “Soru sor” düğmesini kullanın.</p></div>
+{% endblock %}

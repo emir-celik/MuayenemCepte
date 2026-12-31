@@ -1,0 +1,58 @@
+{% extends "temel.html" %}
+{% import "parca.html" as p with context %}
+{% block icerik %}
+<section class="kahraman">
+  <div class="kap kahraman-ic">
+    <div>
+      <h1>Araç muayeneniz için her şey burada</h1>
+      <p>Ne ödeyeceğinizi görün, belgelerinizi hazırlayın, size uygun gün ve saate randevu alın.</p>
+      <p class="dugmeler"><a class="dugme buyuk" href="/randevu">Randevu al</a><a class="dugme buyuk ikinci" href="#ucret">Ücretimi hesapla</a></p>
+    </div>
+    <img src="/static/gorsel/kahraman.webp?v={{ surum }}" alt="Muayene istasyonuna giren iki araç" width="1800" height="1200" fetchpriority="high">
+  </div>
+</section>
+<section class="kap blok" id="ucret">
+  <h2>Ne kadar ödeyeceğim?</h2>
+  <form id="hesap" class="hesap">
+    <fieldset class="soru-kutu"><legend>Aracınızı seçin</legend>{{ p.arac_sec() }}</fieldset>
+    <div class="sorular-dizi">
+      {{ p.secenek('gecikti', 'Muayene tarihiniz geçti mi?', [('0','Hayır'),('1','Evet')], '0') }}
+      <div id="gecikme-kutu" class="soru-kutu" hidden><label for="h-gecikme">Kaç ay geçti?</label>
+        <div class="sayac"><button type="button" data-adim="-1" aria-label="Bir ay azalt">−</button><input id="h-gecikme" name="gecikme" inputmode="numeric" maxlength="3" value="1" autocomplete="off" aria-describedby="h-not"><button type="button" data-adim="1" aria-label="Bir ay artır">+</button></div>
+        <p id="h-not" class="ipucu">Bir gün bile geçtiyse 1 ay sayılır.</p></div>
+      {{ p.secenek('elektrikli', 'Yakıtı ne?', [('0','Benzin, dizel, LPG'),('1','Elektrikli, hibrit')], '0') }}
+      {{ p.secenek('egzoz_gecerli', 'Egzoz ölçümünüz geçerli mi?', [('0','Hayır, bilmiyorum'),('1','Evet')], '0') }}
+    </div>
+    <div class="fis" aria-live="polite">
+      <p class="fis-ad" data-o="arac">{{ o.arac }}</p>
+      <dl>
+        <div><dt>Muayene</dt><dd data-o="muayene">{{ o.muayene }}</dd></div>
+        <div data-satir="gecikme" hidden><dt>Gecikme</dt><dd data-o="gecikme">{{ o.gecikme }}</dd></div>
+        <div><dt>Egzoz ölçümü</dt><dd data-o="egzoz">{{ o.egzoz }}</dd></div>
+        <div class="toplam"><dt>Toplam</dt><dd data-o="toplam">{{ o.toplam }}</dd></div>
+        <div><dt>Muayene süresi</dt><dd data-o="sure">{{ o.sure }}</dd></div>
+        <div><dt>Ayırmanız gereken zaman</dt><dd data-o="ayir">{{ o.ayir }}</dd></div>
+      </dl>
+      <p class="fis-not" data-o="not">{% if o.kesin %}{{ o.yil }} resmî fiyatı, KDV dahil.{% else %}{{ o.yil }} için hesaplanan tutar. Resmî liste çıkınca değişebilir.{% endif %}</p>
+      <a class="dugme sari" id="hesap-randevu" href="/randevu?arac=otomobil">Bu araç için randevu al</a>
+    </div>
+  </form>
+</section>
+<section class="acik-zemin"><div class="kap blok donem">
+  {{ p.konu('takvim') }}
+  <form id="tarih-form">
+    <h2>Sıradaki muayenem ne zaman?</h2>
+    <div class="yan"><div class="soru-kutu"><label for="t-arac">Aracınız</label><select id="t-arac" name="arac">{% for k, a in araclar.items() %}<option value="{{ k }}">{{ a.ad }}</option>{% endfor %}</select></div>
+    {{ p.secenek('oldu', 'Daha önce muayene oldu mu?', [('1','Evet, oldu'),('0','Hayır, hiç olmadı')]) }}</div>
+    <div id="son-kutu" class="soru-kutu" hidden><label for="t-gun">Son muayene tarihi</label><input id="t-gun" name="gun" type="date" min="1990-01-01" max="{{ bugun.isoformat() }}"></div>
+    <div class="sonuc" role="status"></div>
+  </form>
+</div></section>
+<section class="kap blok">
+  <h2>Muayeneye hazırlanın</h2>
+  <ul class="yollar">
+    {% for y, g, a, m in [('/belgeler','belge','Belgelerim','Durumunuza göre yanınıza alacaklarınız'),('/muayene-gunu','kontrol','Muayene günü','Baştan sona altı adımda ne olacağı'),('/istasyonlar','hazirlik','İstasyonlar','81 ilde 220 istasyonun adresi'),('/muayene-gunu#kaldim','uyari','Muayeneden kaldım','1 ay içinde yapmanız gerekenler')] %}
+    <li><a href="{{ y }}">{{ p.konu(g) }}<strong>{{ a }}</strong><span>{{ m }}</span></a></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ baslik }} | MuayeneYolu</title>
+<meta name="description" content="Araç muayenesi için randevu, ücret, gerekli belgeler ve istasyonlar.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/static/simge.svg?v={{ surum }}" type="image/svg+xml">
+<link rel="preload" href="/static/font/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css?v={{ surum }}">
+<script src="/static/site.js?v={{ surum }}" defer></script>
+</head>
+<body{% if uye %} data-uye{% endif %}>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <div class="kap ust-ic">
+    <a class="marka" href="/"><img src="/static/simge.svg?v={{ surum }}" alt="" width="36" height="36">MuayeneYolu</a>
+    <nav id="menu" class="menu" aria-label="Ana menü">
+      {% for y, a in [('/randevu','Randevu al'),('/ucretler','Ücretler'),('/belgeler','Belgeler'),('/muayene-gunu','Muayene günü'),('/istasyonlar','İstasyonlar'),('/sorular','Sorular')] %}
+      <a href="{{ y }}"{% if yol == y %} aria-current="page"{% endif %}>{{ a }}</a>
+      {% endfor %}
+    </nav>
+    {% if uye %}<a class="dugme kucuk" href="/hesabim"{% if yol == '/hesabim' %} aria-current="page"{% endif %}>Hesabım</a>
+    {% else %}<a class="dugme kucuk" href="/giris"{% if yol == '/giris' %} aria-current="page"{% endif %}>Giriş yap</a>{% endif %}
+    <button class="hamburger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<main id="icerik" tabindex="-1">{% block icerik %}{% endblock %}</main>
+<footer class="alt">
+  <div class="kap alt-ic">
+    <p><strong>MuayeneYolu</strong><br>Bilgiler {{ kontrol }} tarihinde kontrol edildi.{% if demo_uyari %}<br>Bu site resmî değildir. Buradaki randevular istasyona iletilmez.{% endif %}</p>
+    <nav aria-label="Alt menü"><a href="/randevu">Randevu al</a><a href="/ucretler">Ücretler</a><a href="/belgeler">Belgeler</a><a href="/istasyonlar">İstasyonlar</a><a href="/gizlilik">Gizlilik ve kaynaklar</a></nav>
+    <p>TÜVTÜRK çağrı merkezi<br><a href="tel:08502228888">{{ cagri }}</a></p>
+  </div>
+</footer>
+<button class="sohbet-ac" type="button" aria-expanded="false" aria-controls="sohbet">Soru sor</button>
+<section id="sohbet" class="sohbet" role="dialog" aria-label="Muayene asistanı" hidden>
+  <header><div><h2>Muayene asistanı</h2><p>Otomatik cevap verir</p></div>
+    <button type="button" class="sohbet-sil">Temizle</button>
+    <button type="button" class="sohbet-kapat" aria-label="Asistanı kapat">&times;</button></header>
+  <div class="mesajlar" role="log" aria-live="polite" tabindex="0" aria-label="Konuşma"></div>
+  <form><label class="gizli" for="soru">Sorunuz</label><input id="soru" name="mesaj" maxlength="300" autocomplete="off" placeholder="Örnek: Motosikletim 3 ay gecikti" required><button type="submit" class="dugme">Gönder</button></form>
+</section>
+</body>
+</html>

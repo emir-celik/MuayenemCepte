@@ -1,0 +1,18 @@
+{% extends "temel.html" %}
+{% import "parca.html" as p with context %}
+{% block icerik %}
+{{ p.baslik('Ücretler ve süreler', 'Aracınızı bulun: ne ödeyeceğiniz, ne kadar süreceği ve kaç yılda bir gideceğiniz aynı satırda.', 'para') }}
+<div class="kap blok">
+<div class="tablo-kap"><table class="fiyatlar"><thead><tr><th scope="col">Araç</th>{% for y in yillar %}<th scope="col">{{ y }} ücreti</th>{% endfor %}<th scope="col">Yaklaşık süre</th><th scope="col">İlk muayene</th><th scope="col">Sonrası</th></tr></thead><tbody>
+{% for s in tablo %}<tr><th scope="row"><img src="/static/gorsel/arac-{{ s.arac.kod }}.webp?v={{ surum }}" alt="" width="720" height="480" loading="lazy">{{ s.arac.ad }}</th>{% for y, u in s.ucret.items() %}<td data-b="{{ y }} ücreti"><strong>{{ u|para }}</strong></td>{% endfor %}<td data-b="Yaklaşık süre">{{ s.arac.tipik_dk or ('en az ' ~ s.arac.asgari_dk) }} dk</td><td data-b="İlk muayene">{{ s.arac.ilk_yil }} yıl sonra</td><td data-b="Sonrası">{{ 'Her yıl' if s.arac.tekrar_yil == 1 else s.arac.tekrar_yil ~ ' yılda bir' }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="dipnot">KDV dahildir. {% for y, u in yillar.items() if not u.kesin %}{{ y }} tutarları yeniden değerleme oranıyla (%27,83) hesaplandı; resmî liste çıkınca değişebilir. {% endfor %}Yaklaşık süreler basın ve sigorta sitelerinden derlendi.</p>
+<div class="kartlar">
+<section class="kart"><h2>Egzoz ölçümü ayrı ödenir</h2><dl class="satirlar">{% for y, u in yillar.items() %}<div><dt>{{ y }}</dt><dd>{{ u.egzoz|para }}</dd></div>{% endfor %}</dl><p>Motosiklet, traktör, römork, elektrikli ve hibrit araçlarda gerekmez.</p></section>
+<section class="kart"><h2>Geç kaldıysanız</h2><p>Her ay için muayene ücretine <strong>%5</strong> eklenir. 1 ay 3 gün geçtiyse 2 ay sayılır.</p><p><a href="/#ucret">Kendi tutarımı hesapla</a></p></section>
+<section class="kart"><h2>Nasıl ödenir?</h2><ul class="liste"><li>İstasyonda nakit veya kartla.</li><li>Taksit ve internetten ödeme yok.</li><li>Kartta hizmet bedeli eklenir.</li><li>Başkasının kartı kullanılamaz.</li></ul></section>
+<section class="kart"><h2>Kalırsam tekrar öder miyim?</h2><p>1 ay içindeki ilk tekrar <strong>ücretsizdir</strong>. Süre geçerse veya ikinci kez kalırsanız yeniden ödersiniz.</p></section>
+</div>
+<p class="dipnot">Kaynak: {% for y, u in yillar.items() %}<a href="{{ u.kaynak }}" rel="noopener">{{ y }} {{ 'resmî fiyat listesi' if u.kesin else 'yeniden değerleme oranı' }}</a>, {% endfor %}<a href="{{ kaynak.yonetmelik[1] }}" rel="noopener">{{ kaynak.yonetmelik[0] }}</a>.</p>
+</div>
+{% endblock %}
