@@ -22,10 +22,12 @@ uyarıları kaldırıldı; site başkalarına açılırsa `DEMO_UYARI=1` ile ger
 | Ücretler | Yıla göre tarife, egzoz ölçümü, gecikme hesabı, ödeme kuralları |
 | Belgeler | Kısa sorulara göre yalnız gereken belgeler |
 | Muayene günü | Görselli altı adım, üç sonuç, kalınca yapılacaklar |
-| İstasyonlar | 81 ilin istasyonları, il ve ad araması |
+| İstasyonlar | Konuma en yakın 3 istasyon, il ve ad araması, motosiklet ve gezici istasyon bilgisi |
+| Evde ön kontrol | 16 maddelik liste, işaretler cihazda durur |
 | Randevu | Dört adım: araç, istasyon, gün ve saat, plaka; onay için üyelik gerekir |
-| Kayıt, giriş, hesabım | Randevu görme, değiştirme, iptal; şifre değiştirme, hesap silme |
+| Kayıt, giriş, hesabım | Randevu görme, değiştirme, iptal; araçların bitiş tarihleri; muayene geçmişi ve kalma nedeni; şifre değiştirme, hesap silme |
 | Sorular | Beş konu, alt başlıklar, kısa cevap ve ayrıntı, arama |
+| Yetkili paneli | Randevu listesi, geliş, sonuç, kusur, denetleyen, ücret, rapor, çalışanlar |
 | Asistan | Her sayfada açılan sohbet |
 
 ## Asistan nasıl cevap verir?
@@ -69,5 +71,5 @@ Cevap metnini model yazmaz. Bu yüzden ücret veya süre uyduramaz.
 - Hamburger menü klavye ve dokunmayla açılır, kapanır.
 - Konsolda hata olmaz.
 
-Durum (31.12.2026, ikinci sürüm): Otomatik testler geçti. Bütün sayfalar 320, 375, 768, 1024, 1366 ve 1920 pikselde
-taşma ve konsol hatası için ölçüldü; kayıttan iptale kadar bütün akış 375 ve 1366 pikselde tarayıcıda denendi. Gerçek telefonda denenmedi.
+Durum (31.12.2026, üçüncü sürüm): Otomatik testler geçti. Bütün sayfalar 320, 375, 768, 1024, 1366 ve 1920 pikselde
+taşma ve konsol hatası için ölçüldü; üyelik, randevu, konum, araçlarım ve yetkili paneli akışı 375 ve 1366 pikselde tarayıcıda denendi. Gerçek telefonda denenmedi.

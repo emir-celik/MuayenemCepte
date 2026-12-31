@@ -1,6 +1,6 @@
 # MuayenemCepte
 
-Türkiye'deki araç muayenesi için ücret hesabı, belge listesi, istasyon arama, üyelikli randevu ve kendi eğitilen Türkçe asistan. Bağımsız bir demo projedir. TÜVTÜRK veya bir kamu kurumuyla bağlantısı yoktur ve gerçek randevu almaz.
+Türkiye'deki araç muayenesi için ücret hesabı, belge listesi, konuma en yakın istasyon, üyelikli randevu, araç takibi, istasyon çalışanları için yetkili paneli ve kendi eğitilen Türkçe asistan. Bağımsız bir demo projedir. TÜVTÜRK veya bir kamu kurumuyla bağlantısı yoktur ve gerçek randevu almaz.
 
 Ücretli model, API veya servis kullanmaz. Asistan işlemcide çalışır; bu bilgisayarda bir soru yaklaşık 6 ms sürdü.
 
@@ -15,6 +15,20 @@ uv run uvicorn app.main:app --port 8000
 ```
 
 Site: http://127.0.0.1:8000. Test: `uv run pytest` (ayrı `muayene_test` veritabanını kullanır).
+
+Test dosyalarını aynı anda çalıştırmak için her birine ayrı veritabanı verin: `TEST_DB=muayene_test_2`.
+
+## Yetkili paneli
+
+Adres: `/yetkili`. İlk yöneticiyi siz eklersiniz, diğer çalışanları yönetici panelden ekler:
+
+```powershell
+uv run python -m app.yetkili kullanici.adi "Ad Soyad"
+```
+
+- **Yönetici** bütün istasyonları görür, çalışan ekler, giriş kapatır. **Görevli** ve **denetçi** yalnız kendi istasyonunu görür.
+- Panel; geleni, gelmeyeni, sonucu, kalma nedenini, aracı denetleyeni ve alınan ücreti gösterir. Ücreti sunucu hesaplar, her işlem kişi ve saatle kaydedilir.
+- Örnek çalışan ve randevular: `uv run python -m app.ornek_veri`. Silmek için sonuna `--sil` yazın. Şifreler, depoya girmeyen `yerel-hesaplar.txt` dosyasına yazılır.
 
 ## Asistan nasıl çalışır?
 
@@ -48,7 +62,8 @@ uv run python -m egitim.egit
 
 - Ücretler: `data/ucretler.json`. **2027 tutarları resmî liste değildir**, %27,83 yeniden değerleme oranıyla hesaplandı. Resmî liste çıkınca tutarları yazıp `kesin` değerini `true` yapın.
 - Dinî bayramlar yalnız 2027 için girildi: `app/randevu.py`.
-- 220 istasyon: `data/istasyonlar.json`, kontrol 31.12.2026.
+- 220 istasyon ve 7 motosiklet istasyonu: `data/istasyonlar.json`, kontrol 31.12.2026. Konumlar TÜVTÜRK istasyon sayfalarındandır, OpenStreetMap ile karşılaştırıldı. Kırklareli Merkez ve Köseköy konumu OpenStreetMap'ten alındı; İskenderun yalnız ilçe merkezi olarak yaklaşıktır.
+- En yakın istasyon tarayıcıda hesaplanır, kuş uçuşudur; konum sunucuya gitmez. Tarayıcılar konumu yalnız HTTPS'te ve localhost'ta verir.
 - "Yaklaşık süre" değerleri basın ve sigorta sitelerinden derlendi, resmî değildir.
 
 ## Yayına almadan önce
@@ -68,6 +83,7 @@ uv run --no-project --with pillow --with numpy python gorsel/kenar.py static/gor
 
 ## Lisans ve atıf
 
+- İki istasyonun konumu: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL.
 - Konu dışı cümleler: [Amazon MASSIVE](https://github.com/alexa/massive) ve [turkish-ev-charging-intents](https://huggingface.co/datasets/FoodSecuriry/turkish-ev-charging-intents), CC BY 4.0. Örnek seçildi, etiketler değiştirildi.
 - Temel model: [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased), MIT.
 - Yazı tipi: Overpass, SIL OFL (`static/font/OFL.txt`).
