@@ -1,4 +1,4 @@
-# MuayeneYolu: proje planı
+# MuayenemCepte: proje planı
 
 Türkiye'deki araç sahiplerine muayene ücretini, süresini, belgelerini ve randevu
 hazırlığını anlatan bilgi sitesi ile Türkçe soru cevap asistanı.

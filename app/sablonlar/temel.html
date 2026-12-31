@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{ baslik }} | MuayeneYolu</title>
+<title>{{ baslik }} | MuayenemCepte</title>
 <meta name="description" content="Araç muayenesi için randevu, ücret, gerekli belgeler ve istasyonlar.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
@@ -16,7 +16,7 @@
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <header class="ust">
   <div class="kap ust-ic">
-    <a class="marka" href="/"><img src="/static/simge.svg?v={{ surum }}" alt="" width="36" height="36">MuayeneYolu</a>
+    <a class="marka" href="/"><img src="/static/simge.svg?v={{ surum }}" alt="" width="36" height="36">MuayenemCepte</a>
     <nav id="menu" class="menu" aria-label="Ana menü">
       {% for y, a in [('/randevu','Randevu al'),('/ucretler','Ücretler'),('/belgeler','Belgeler'),('/muayene-gunu','Muayene günü'),('/istasyonlar','İstasyonlar'),('/sorular','Sorular')] %}
       <a href="{{ y }}"{% if yol == y %} aria-current="page"{% endif %}>{{ a }}</a>
@@ -30,7 +30,7 @@
 <main id="icerik" tabindex="-1">{% block icerik %}{% endblock %}</main>
 <footer class="alt">
   <div class="kap alt-ic">
-    <p><strong>MuayeneYolu</strong><br>Bilgiler {{ kontrol }} tarihinde kontrol edildi.{% if demo_uyari %}<br>Bu site resmî değildir. Buradaki randevular istasyona iletilmez.{% endif %}</p>
+    <p><strong>MuayenemCepte</strong><br>Bilgiler {{ kontrol }} tarihinde kontrol edildi.{% if demo_uyari %}<br>Bu site resmî değildir. Buradaki randevular istasyona iletilmez.{% endif %}</p>
     <nav aria-label="Alt menü"><a href="/randevu">Randevu al</a><a href="/ucretler">Ücretler</a><a href="/belgeler">Belgeler</a><a href="/istasyonlar">İstasyonlar</a><a href="/gizlilik">Gizlilik ve kaynaklar</a></nav>
     <p>TÜVTÜRK çağrı merkezi<br><a href="tel:08502228888">{{ cagri }}</a></p>
   </div>

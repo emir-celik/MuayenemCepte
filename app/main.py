@@ -36,7 +36,7 @@ async def yasam_dongusu(app: FastAPI):
     yield
 
 
-app = FastAPI(title="MuayeneYolu", lifespan=yasam_dongusu, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="MuayenemCepte", lifespan=yasam_dongusu, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIK), name="static")
 sablon = Jinja2Templates(directory=Path(__file__).parent / "sablonlar")
 sablon.env.filters["para"] = bilgi.para
