@@ -1,5 +1,122 @@
 # MuayenemCepte
 
+**English** | [Türkçe](#turkce)
+
+A web app for vehicle inspection in Türkiye. It offers a fee calculator, a document checklist, the nearest stations to your location, bookings for members, vehicle tracking, a staff panel for inspection stations and a Turkish assistant trained as part of this project. It is an independent demo project. It has no connection with TÜVTÜRK or any public body, and it does not make real bookings.
+
+It uses no paid model, API or service. The assistant runs on the CPU; one question took about 6 ms on the development computer. The site itself is in Turkish.
+
+## Getting started
+
+Requirements: [uv](https://docs.astral.sh/uv/), Docker and Git LFS.
+
+```powershell
+docker compose up -d --wait
+uv sync
+uv run uvicorn app.main:app --port 8000
+```
+
+Site: http://127.0.0.1:8000. Tests: `uv run pytest` (they use a separate `muayene_test` database).
+
+To run test files at the same time, give each one its own database: `TEST_DB=muayene_test_2`.
+
+## Staff panel
+
+Address: `/yetkili`. You add the first administrator, who then adds the other staff from the panel:
+
+```powershell
+uv run python -m app.yetkili user.name "Full Name"
+```
+
+- An administrator cannot change another administrator's password from the panel. To reset a forgotten administrator password, run the command above again with the same user name.
+- Staff can also sign in with their user name on the member sign-in page.
+- An **administrator** (yönetici) sees every station, adds staff and disables sign-ins. An **attendant** (görevli) and an **inspector** (denetçi) see only their own station.
+- The panel shows who came, who did not, the result, the reason for failing, who inspected the vehicle and the fee charged. The server calculates the fee, and every action is recorded with the person and the time.
+- Sample staff and bookings: `uv run python -m app.ornek_veri`. Add `--sil` to delete them. Passwords are written to `yerel-hesaplar.txt`, which is not committed.
+
+## How the assistant works
+
+1. A model based on BERTurk decides which of 120 topics the question belongs to, or that it is off topic.
+2. `app/varliklar.py` uses rules to extract the vehicle, province, date, time and length of delay.
+3. `app/asistan.py` builds the answer from the sourced information in `app/bilgi.py`. The model never generates text or prices.
+4. For specific questions such as "will it pass with a broken headlight" or "is comprehensive insurance required", `app/kartlar.py` gives a direct answer in the first sentence. Whether a defect is minor or major is not written by hand: it is looked up by item number and vehicle type in the Ministry's table (`data/kusurlar.json`, 794 items, 1 June 2026).
+
+Rules in `_niyet_sec` correct the cases that the model confuses. Messages such as "there is a body in my car" do not get a fee answer; emergency and accident messages are directed to 112, the emergency number (`_guvenlik`).
+
+## Measurements
+
+Measured without the rules, using the int8 ONNX file that the site runs (`model/rapor.json`):
+
+| Test | Sentences | Correct topic | Wrong answer | Off-topic detected |
+| --- | --- | --- | --- | --- |
+| Questions in everyday language | 119 | 98.1% | 1.9% | 85.7% (12 of 14 sentences) |
+| TÜVTÜRK question-and-answer titles | 40 | 92.5% | 7.5% | - |
+| MASSIVE, off topic | 400 | - | - | 98.2% |
+| Nonsense sentences that mention vehicles | 30 | - | - | 96.7% |
+| Vehicle questions unrelated to inspection (WebFAQ) | 250 | - | - | 100% |
+
+The first two tests are older and labelled with general topics; a specific answer under the right topic also counted as correct.
+
+The answer itself was measured too (`egitim/sinav_net.py`, with the rules). "Direct" means that the first sentence answers the question.
+
+| Test | Questions | Previous version | This version |
+| --- | --- | --- | --- |
+| New specific questions | 120 | 15.8% direct | 99.2% direct |
+| Real inspection questions from WebFAQ | 16 | 50% direct | 93.8% direct |
+| Vehicle questions that should not be answered | 20 | 4 wrong answers | 2 wrong answers |
+
+These questions were written by the author of the training examples, and several corrections were made after looking at the results, so 99.2% is an optimistic figure. Training examples very similar to the test questions were removed.
+
+Limits: the same person wrote the training data and the everyday-language test, and there are no real user questions. Results may be lower in real use. The test was run four times during training; the model and threshold were chosen on a separate development set. In this version, training examples in formal language and a few rules were also added after looking at test errors. A rule covers the "I lost my driving licence" error found in the test.
+
+To retrain (an NVIDIA graphics card is required):
+
+```powershell
+uv sync --group egitim
+uv run python -m egitim.egit
+```
+
+## Data and updates
+
+- Fees: `data/ucretler.json`. **The 2027 amounts are not an official list**; they were calculated with the 27.83% revaluation rate. When the official list is published, enter the amounts and set `kesin` to `true`.
+- Religious holidays are entered only for 2027: `app/randevu.py`.
+- 220 stations and 7 motorcycle stations: `data/istasyonlar.json`, checked on 31 December 2026. Locations come from the TÜVTÜRK station pages and were compared with OpenStreetMap. The Kırklareli Merkez and Köseköy locations come from OpenStreetMap; İskenderun is approximate, using only the district centre.
+- 973 districts and their centres: `data/ilceler.json`, taken from OpenStreetMap. Each station's district was set from map boundaries; Kırıkhan was corrected from its address. For a district without a station, the 3 stations nearest to the district centre are shown.
+- The nearest station is calculated in the browser as a straight-line distance; the location is not sent to the server. If the browser gives only a rough location (worse than 1 km, as Opera may do), the site asks the user to choose from 12 nearby districts and uses the centre of the chosen one. Browsers share location only over HTTPS and on localhost.
+- "Approximate duration" values were compiled from press and insurance sites and are not official.
+
+## Before going live
+
+The default database password is for local use only; set `DATABASE_URL`. Rate limits are kept in the memory of a single server; behind a reverse proxy, forward the real client address. Bookings are not connected to any station's calendar and are not sent to the station. If other people will see the site, set `DEMO_UYARI=1`, which states this in the footer and on the booking confirmation. There is no email service, so there is no address verification or password reset. The site should run behind HTTPS; only then is the cookie marked `Secure`.
+
+## Images
+
+The 3D images in `static/gorsel/` were made for this project with Blender 5.3; no outside images were used:
+
+```powershell
+blender -b --factory-startup -P gorsel/uret.py
+uv run --no-project --with pillow --with numpy python gorsel/kenar.py static/gorsel/arac-otomobil.webp
+```
+
+Run `kenar.py` only once, and only on newly generated files.
+
+## Licences and attribution
+
+- District names and centres, and the locations of two stations: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+- Off-topic sentences: [Amazon MASSIVE](https://github.com/alexa/massive) and [turkish-ev-charging-intents](https://huggingface.co/datasets/FoodSecuriry/turkish-ev-charging-intents), CC BY 4.0. Samples were selected and labels were changed.
+- Base model: [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased), MIT.
+- Vehicle questions unrelated to inspection: [WebFAQ](https://huggingface.co/datasets/PaDaS-Lab/webfaq), Turkish section, CC BY 4.0. Filtered, sampled and labelled "off topic" (`egitim/arac_disi_hazirla.py`).
+- Defects table: [Ministry of Transport and Infrastructure](https://uhdgm.uab.gov.tr/sayfalar/arac-muayene/), valid from 1 June 2026.
+- Typeface: Overpass, SIL OFL (`static/font/OFL.txt`).
+
+---
+
+<a id="turkce"></a>
+
+# MuayenemCepte (Türkçe)
+
+[English](#muayenemcepte) | **Türkçe**
+
 Türkiye'deki araç muayenesi için ücret hesabı, belge listesi, konuma en yakın istasyon, üyelikli randevu, araç takibi, istasyon çalışanları için yetkili paneli ve kendi eğitilen Türkçe asistan. Bağımsız bir demo projedir. TÜVTÜRK veya bir kamu kurumuyla bağlantısı yoktur ve gerçek randevu almaz.
 
 Ücretli model, API veya servis kullanmaz. Asistan işlemcide çalışır; bu bilgisayarda bir soru yaklaşık 6 ms sürdü.
