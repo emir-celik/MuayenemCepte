@@ -170,3 +170,20 @@ def test_panel_api(istemci, e):
 def test_giris_denemesi_sinirli(istemci):
     k = [istemci.post("/api/yetkili/giris", json={"kullanici": "yok", "sifre": "x"}).status_code for _ in range(7)]
     assert k[0] == 400 and k[-1] == 429
+
+
+def test_sonuc_bir_gun_sonra_kilitlenir(e):
+    kabul(e)
+    yaz = lambda an: y.sonuc_yaz(e["gorevli"], e["no"], "kusursuz", e["kim"]["denetci"], [], "", an)
+    assert yaz(e["an"])["kilitli"] is False
+    assert y.geri_al(e["gorevli"], e["no"], e["an"] + timedelta(hours=23, minutes=59))["asama"] == "iceride"
+    yaz(e["an"])
+    for kisi in ("gorevli", "mudur"):
+        with pytest.raises(y.YetkiliHatasi, match="1 gün"):
+            y.geri_al(e[kisi], e["no"], e["an"] + timedelta(days=1))
+    with pytest.raises(y.YetkiliHatasi, match="1 gün"):
+        yaz(e["an"] + timedelta(days=1))
+    with db.baglan() as b:
+        b.execute("UPDATE randevular SET sonuc_an = %s WHERE id = %s", (datetime.now() - timedelta(days=2), e["no"]))
+    r = y.liste(e["gorevli"], e["gun"], e["gun"])["randevular"][0]
+    assert r["kilitli"] is True and r["sonuc"] == "kusursuz"

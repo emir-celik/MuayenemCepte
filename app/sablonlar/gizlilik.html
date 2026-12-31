@@ -1,13 +1,37 @@
 {% extends "temel.html" %}
+{% import "parca.html" as p with context %}
 {% block icerik %}
-<div class="kap blok"><h1>Gizlilik ve kaynaklar</h1><div class="kartlar uc">
-<section class="kart"><h2>Hangi bilgiler saklanır?</h2><ul class="liste"><li>Hesap: ad, e-posta ve şifrenin geri çevrilemeyen özeti.</li><li>Randevu: plaka, araç türü, istasyon, gün ve saat.</li><li>Araçlarım: eklediğiniz plaka, araç türü ve bitiş tarihleri.</li><li>Muayene: geliş, sonuç, kusurlar, denetleyen çalışan ve alınan ücret.</li><li>İşlem yapılmayan randevular, tarihinden 30 gün sonra silinir.</li></ul></section>
-<section class="kart"><h2>Hangi bilgiler saklanmaz?</h2><ul class="liste"><li>Asistana yazdıklarınız kaydedilmez, sekme kapanınca silinir.</li><li>Telefon ve kimlik numarası istenmez.</li><li>Reklam veya izleme çerezi yoktur. Tek çerez, girişinizi 30 gün açık tutar.</li></ul></section>
-<section class="kart"><h2>Bilgilerimi kim görür?</h2><p>Randevu aldığınız istasyonun çalışanları ve yöneticiler adınızı, plakanızı ve randevunuzu görür. E-postanızı ve eklediğiniz tarihleri görmezler.</p></section>
-<section class="kart"><h2>Konumum ne olur?</h2><p>En yakın istasyon, konumunuz cihazınızdan çıkmadan hesaplanır. Konum bize gönderilmez ve saklanmaz.</p></section>
-<section class="kart"><h2>Bilgilerimi nasıl silerim?</h2><p>Hesabım sayfasında “Hesabımı sil” bölümünü açın. Hesabınız, araçlarınız ve randevularınız silinir. Yapılmış muayenelerin ücret ve sonuç kaydı ad ve plaka olmadan kalır.</p></section>
-<section class="kart"><h2>Asistan nasıl çalışır?</h2><p>Kendi eğittiğimiz küçük bir Türkçe model, sorunun konusunu bulur. Cevap sitedeki kaynaklı bilgilerden kurulur. Konuyu yanlış anlayabilir.</p></section>
-<section class="kart"><h2>Bilgi kaynakları</h2><p>Kontrol tarihi: {{ kontrol }}.</p><ul class="liste">{% for ad, adres in kaynak.values() %}<li><a href="{{ adres }}" rel="noopener">{{ ad }}</a></li>{% endfor %}</ul></section>
-<section class="kart"><h2>Kullanılan açık kaynaklar</h2><p>Eğitimdeki konu dışı cümleler <a href="https://github.com/alexa/massive" rel="noopener">Amazon MASSIVE</a> ve <a href="https://huggingface.co/datasets/FoodSecuriry/turkish-ev-charging-intents" rel="noopener">turkish-ev-charging-intents</a> veri setlerinden seçildi (CC BY 4.0, etiketleri değiştirildi). Temel dil modeli BERTurk (MIT). Yazı tipi Overpass (SIL OFL).</p></section>
-</div></div>
+{{ p.baslik("Gizlilik ve kaynaklar", "Hangi bilgilerinizi sakladığımız ve cevapların nereden geldiği.", "belge") }}
+<div class="kap blok gizlilik">
+<div class="tutulan">
+<section><h2>Sakladıklarımız</h2><dl>
+<div><dt>Hesap</dt><dd>Ad, e-posta ve şifrenin geri çevrilemeyen özeti</dd></div>
+<div><dt>Randevu</dt><dd>Plaka, araç türü, istasyon, gün ve saat. İşlem yapılmazsa tarihinden 30 gün sonra silinir.</dd></div>
+<div><dt>Araçlarım</dt><dd>Eklediğiniz plaka, araç türü ve bitiş tarihleri</dd></div>
+<div><dt>Muayene</dt><dd>Geliş, sonuç, kusurlar, denetleyen çalışan ve alınan ücret</dd></div>
+</dl></section>
+<section><h2>Saklamadıklarımız</h2><dl>
+<div><dt>Sohbet</dt><dd>Asistana yazdıklarınız kaydedilmez, sekme kapanınca silinir.</dd></div>
+<div><dt>Konum</dt><dd>Bize gönderilmez. En yakın istasyonu cihazınız hesaplar.</dd></div>
+<div><dt>Kimlik</dt><dd>Telefon ve kimlik numarası istenmez.</dd></div>
+<div><dt>Çerez</dt><dd>Reklam veya izleme çerezi yoktur. Tek çerez, girişinizi 30 gün açık tutar.</dd></div>
+</dl></section>
+</div>
+<section class="bilin"><h2>Merak edilenler</h2><div class="bilin-ic uclu">
+<div><h3>Bilgilerimi kim görür?</h3><p class="yanit">İstasyon çalışanları ve yöneticiler</p><p>Adınızı, plakanızı ve randevunuzu görürler. <span class="bolme">E-postanızı</span> ve eklediğiniz tarihleri görmezler.</p></div>
+<div><h3>Bilgilerimi nasıl silerim?</h3><p class="yanit">Hesabım sayfasından</p><p>“Hesabımı sil” hesabınızı, araçlarınızı ve randevularınızı siler. Yapılmış muayenelerin ücret ve sonuç kaydı ad ve plaka olmadan kalır.</p></div>
+<div><h3>Asistan nasıl çalışır?</h3><p class="yanit">Kendi eğittiğimiz modelle</p><p>Model sorunun konusunu bulur, cevap sitedeki kaynaklı bilgilerden kurulur. Konuyu yanlış anlayabilir.</p></div>
+</div></section>
+<section class="kaynaklar"><h2>Kaynaklar</h2><p>Son kontrol: {{ kontrol }}</p><div class="kaynak-ic">
+<div class="genis-kaynak"><h3>TÜVTÜRK</h3><ul>{% for ad, adres in kaynak.values() if ad.startswith("TÜVTÜRK ") %}<li><a href="{{ adres }}" rel="noopener">{{ ad[8:9]|upper if ad[8:9] != "i" else "İ" }}{{ ad[9:] }}</a></li>{% endfor %}</ul></div>
+<div><h3>Mevzuat ve harita</h3><ul>{% for ad, adres in kaynak.values() if not ad.startswith("TÜVTÜRK ") %}<li><a href="{{ adres }}" rel="noopener">{{ ad }}</a></li>{% endfor %}<li><a href="https://uhdgm.uab.gov.tr/sayfalar/arac-muayene/" rel="noopener">Bakanlığın kusurlar tablosu</a></li></ul></div>
+<div><h3>Asistan ve yazı tipi</h3><ul>
+<li><a href="https://github.com/alexa/massive" rel="noopener">Amazon MASSIVE</a> <small>CC BY 4.0</small></li>
+<li><a href="https://huggingface.co/datasets/FoodSecuriry/turkish-ev-charging-intents" rel="noopener">turkish-ev-charging-intents</a> <small>CC BY 4.0</small></li>
+<li><a href="https://huggingface.co/datasets/PaDaS-Lab/webfaq" rel="noopener">WebFAQ</a> <small>CC BY 4.0</small></li>
+<li><a href="https://huggingface.co/dbmdz/bert-base-turkish-cased" rel="noopener">BERTurk</a> <small>MIT</small></li>
+<li>Overpass yazı tipi <small>SIL OFL</small></li>
+</ul><p class="kaynak-not">Veri setlerinden konu dışı cümleler seçildi, etiketleri değiştirildi.</p></div>
+</div></section>
+</div>
 {% endblock %}

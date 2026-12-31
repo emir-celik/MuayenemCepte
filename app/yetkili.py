@@ -27,6 +27,8 @@ KUSUR = {
     "elektrik": "Elektrik ve korna", "plaka": "Plaka ve belge", "ekipman": "Zorunlu ekipman", "tadilat": "Onaysız değişiklik", "diger": "Diğer",
 }
 EN_COK_GUN = 31
+# Girilen sonuç bu süre dolunca kilitlenir; yönetici de değiştiremez.
+SONUC_KILIDI = timedelta(days=1)
 
 
 class YetkiliHatasi(KullaniciHatasi):
@@ -71,6 +73,15 @@ def _asama(r: dict) -> str:
     return {"geldi": "iceride", "gelmedi": "gelmedi"}.get(r["gelis"], "bekliyor")
 
 
+def _kilitli(r: dict, an: datetime) -> bool:
+    return bool(r["sonuc"] and r["sonuc_an"]) and an - r["sonuc_an"] >= SONUC_KILIDI
+
+
+def _kilit_denetle(r: dict, an: datetime) -> None:
+    if _kilitli(r, an):
+        raise YetkiliHatasi("Sonuç girileli 1 gün geçti, artık değiştirilemez.")
+
+
 def _saat(an: datetime | None) -> str:
     return f"{an:%d.%m.%Y %H:%M}" if an else ""
 
@@ -79,7 +90,7 @@ def _satir(r: dict, islemler: list[dict]) -> dict:
     ucret = {k: float(r["u_" + k]) for k in ("muayene", "gecikme", "egzoz")}
     return {"id": r["id"], "kod": r["kod"], "plaka": r["plaka"] or "Silinmiş kayıt", "ad": r["uye_ad"] or "Hesabı yok", "arac": r["arac"], "arac_ad": ARACLAR[r["arac"]].ad,
             "istasyon_id": r["istasyon_id"], "istasyon": ISTASYONLAR[r["istasyon_id"]]["ad"], "tarih": r["tarih"].isoformat(), "saat": f"{r['saat']:%H:%M}",
-            "asama": _asama(r), "gelis_an": _saat(r["gelis_an"]), "sonuc": r["sonuc"], "sonuc_ad": SONUC.get(r["sonuc"], ""), "sonuc_an": _saat(r["sonuc_an"]),
+            "asama": _asama(r), "gelis_an": _saat(r["gelis_an"]), "sonuc": r["sonuc"], "sonuc_ad": SONUC.get(r["sonuc"], ""), "sonuc_an": _saat(r["sonuc_an"]), "kilitli": _kilitli(r, simdi()),
             "denetci_id": r["denetci_id"], "denetci": r["denetci_ad"] or "", "kusurlar": r["kusurlar"], "kusur_ad": [KUSUR[k] for k in r["kusurlar"]], "aciklama": r["aciklama"],
             "tekrar": r["tekrar"], "tekrar_hakki": r["tekrar_hakki"], "gecikme_ay": r["gecikme_ay"], "ucret": ucret, "toplam": round(sum(ucret.values()), 2),
             "odeme": r["odeme"], "odeme_ad": ODEME.get(r["odeme"], ""), "alindi": f"{r['olusturma']:%d.%m.%Y}", "islemler": islemler}
@@ -206,8 +217,10 @@ def gelmedi(y: dict, no: int, an: datetime | None = None) -> dict:
 
 def geri_al(y: dict, no: int, an: datetime | None = None) -> dict:
     """Son adımı geri alır: önce sonuç, sonra geliş ve ücret kaydı."""
+    an = an or simdi()
     with baglan() as b:
         r = _kilitle(b, y, no)
+        _kilit_denetle(r, an)
         if r["sonuc"]:
             b.execute("UPDATE randevular SET sonuc = NULL, sonuc_an = NULL, denetci_id = NULL, kusurlar = '{}', aciklama = '' WHERE id = %s", (no,))
             islem = f"Sonuç silindi ({SONUC[r['sonuc']]})"
@@ -216,7 +229,7 @@ def geri_al(y: dict, no: int, an: datetime | None = None) -> dict:
             islem = "Geliş kaydı geri alındı" + (f" ({para(float(r['u_muayene'] + r['u_gecikme'] + r['u_egzoz']))})" if r["gelis"] == "geldi" else "")
         else:
             raise YetkiliHatasi("Geri alınacak bir işlem yok.")
-        return _yaz(b, y, no, an or simdi(), islem)
+        return _yaz(b, y, no, an, islem)
 
 
 def sonuc_yaz(y: dict, no: int, sonuc: str, denetci: int, kusurlar: list[str], aciklama: str, an: datetime | None = None) -> dict:
@@ -232,6 +245,7 @@ def sonuc_yaz(y: dict, no: int, sonuc: str, denetci: int, kusurlar: list[str], a
         raise YetkiliHatasi("Diğer seçildiğinde kusuru açıklamaya yazın.")
     with baglan() as b:
         r = _kilitle(b, y, no)
+        _kilit_denetle(r, an)
         if r["gelis"] != "geldi":
             raise YetkiliHatasi("Önce aracın geldiğini kaydedin.")
         d = b.execute("SELECT ad FROM yetkililer WHERE id = %s AND (id = %s OR (etkin AND gorev <> 'yonetici' AND istasyon_id = %s))", (denetci, r["denetci_id"], r["istasyon_id"])).fetchone()

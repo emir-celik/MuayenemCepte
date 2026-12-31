@@ -25,7 +25,17 @@ from app.sorular import SORULAR
 
 KOK = Path(__file__).resolve().parent.parent
 STATIK = KOK / "static"
-SURUM = hashlib.sha256(b"".join(f.read_bytes() for f in sorted(STATIK.rglob("*.*")))).hexdigest()[:10]
+
+
+class Surum:
+    """Dosya adresindeki sürüm. Stil veya betik değişince site yeniden başlatılmadan değişir, tarayıcı eskisini kullanmaz."""
+
+    def __str__(self) -> str:
+        an = str(sorted((f.name, f.stat().st_mtime_ns) for f in STATIK.rglob("*.*")))
+        return hashlib.sha256(an.encode()).hexdigest()[:10]
+
+
+SURUM = Surum()
 CSP = "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 
 
@@ -183,7 +193,7 @@ def muayene_gunu(istek: Request):
 
 @app.get("/istasyonlar", response_class=HTMLResponse)
 def istasyonlar(istek: Request, il: Annotated[str, Query(max_length=30)] = ""):
-    return sayfa(istek, "istasyonlar.html", "Muayene istasyonları", iller=bilgi.ILLER, istasyonlar=list(bilgi.ISTASYONLAR.values()), motosiklet=bilgi.MOTOSIKLET, secili=il if il in bilgi.ILLER else "")
+    return sayfa(istek, "istasyonlar.html", "Muayene istasyonları", iller=bilgi.ILLER, ilceler=bilgi.ILCELER, istasyonlar=list(bilgi.ISTASYONLAR.values()), motosiklet=bilgi.MOTOSIKLET, secili=il if il in bilgi.ILLER else "")
 
 
 @app.get("/randevu", response_class=HTMLResponse)
@@ -268,6 +278,11 @@ def api_belgeler(arac: Annotated[str, Query(max_length=20)], yakit: Annotated[st
     if arac not in bilgi.ARACLAR or yakit not in bilgi.YAKIT or ruhsat not in bilgi.RUHSAT:
         return JSONResponse({"hata": "Seçim bulunamadı."}, 400)
     return {"yakit_sorulur": bilgi.ARACLAR[arac].egzoz, "liste": bilgi.belge_listesi(arac, yakit, ruhsat, baskasi, tadilat)}
+
+
+@app.get("/api/ilceler")
+def api_ilceler():
+    return bilgi.ILCELER
 
 
 @app.get("/api/takvim")

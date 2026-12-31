@@ -5,7 +5,7 @@ from datetime import timedelta
 import pytest
 
 from app import araclarim as a, uyelik
-from app.bilgi import ISTASYONLAR, MOTOSIKLET, bugun
+from app.bilgi import ILCELER, ILLER, ISTASYONLAR, MOTOSIKLET, bugun
 from app.hata import KullaniciHatasi
 
 
@@ -44,6 +44,18 @@ def test_istasyon_konumlari():
     assert len(set(nokta)) == 220
     m = next(i for i in ISTASYONLAR.values() if i["ad"] == "Manisa Merkez")
     assert abs(m["enlem"] - 38.632) < .01 and abs(m["boylam"] - 27.443) < .01
+
+
+def test_ilceler(istemci):
+    assert list(ILCELER) and set(ILCELER) == set(ILLER) and sum(map(len, ILCELER.values())) == 973
+    for il, l in ILCELER.items():
+        assert len({ad for ad, *_ in l}) == len(l), il
+        assert all(35.8 < e < 42.2 and 25.6 < b < 44.9 for _, e, b in l), il
+    for i in ISTASYONLAR.values():
+        assert i["ilce"] in {ad for ad, *_ in ILCELER[i["il"]]}, i["ad"]
+    s = istemci.get("/istasyonlar").text
+    assert istemci.get("/api/ilceler").json()["İzmir"] == ILCELER["İzmir"]
+    assert 'value="İzmir|Karaburun"' in s and 'data-ilce="Bornova"' in s
 
 
 def test_uyelik_isteyen_arac_api(istemci, uye_id):

@@ -81,26 +81,40 @@ if (belge) {
   yenile();
 }
 
-/* Konum: önce hazır konumla hemen sonuç verir, sonra GPS ile keskinleştirir. Konum sunucuya gitmez. */
-function konumAl(goster) {
+/* Konum: ağdan gelen kaba konum onlarca km yanılabilir; onunla istasyon gösterilmez. Net konum 5 saniyede gelmezse
+   il seçtirilir, ölçüm arkada 20 saniye daha sürer ve net konum gelirse `sonradan` çağrılır. Konum sunucuya gitmez. */
+const YETER = 200, KESKIN = 1000;
+let konumDur = () => {};
+function konumAl(goster, sonradan) {
+  konumDur();
   return new Promise((ok, red) => {
     const g = navigator.geolocation;
     if (!g || !isSecureContext) return red(new Error("Tarayıcınız konum vermiyor. Aşağıdan ilinizi seçin."));
-    let en = null, saat, bitti = false, hata = 0, izle;
+    let en = null, saat, keskinSaat = false, bitti = false, geride = false, hata = 0, izle;
+    const dur = konumDur = () => { bitti = true; clearTimeout(saat); g.clearWatch(izle); document.removeEventListener("change", dur, true); };
     const bitir = kod => {
       if (bitti) return;
-      bitti = true; clearTimeout(saat); g.clearWatch(izle);
-      if (en) ok(en); else red(new Error(kod === 1 ? "Konum izni verilmedi. Tarayıcı ayarından izin verin veya aşağıdan ilinizi seçin." : "Konumunuz bulunamadı. Cihazın konumunu açın veya aşağıdan ilinizi seçin."));
+      if (geride) { dur(); if (en.accuracy <= KESKIN) sonradan(en); return; }
+      if (en?.accuracy <= KESKIN) { dur(); return ok(en); }
+      if (en && !kod) {
+        // Kişi il veya ilçe seçerse arkadaki ölçüm durur, seçimi bozmaz.
+        geride = true; saat = setTimeout(dur, 20000); document.addEventListener("change", dur, true);
+      } else dur();
+      red(new Error(en ? `Cihazınız net konum veremedi (${Math.round(en.accuracy / 1000)} km yanılabilir). Beklemeden aşağıdan ilinizi seçin.`
+        : kod === 1 ? "Konum izni verilmedi. Tarayıcı ayarından izin verin veya aşağıdan ilinizi seçin." : "Konumunuz bulunamadı. Cihazın konumunu açın veya aşağıdan ilinizi seçin."));
     };
     const al = p => {
       if (bitti || (en && p.coords.accuracy >= en.accuracy)) return;
-      en = p.coords; goster(en);
-      if (en.accuracy <= 30) return bitir();
-      saat ||= setTimeout(bitir, 8000);
+      en = p.coords;
+      const keskin = en.accuracy <= KESKIN;
+      if (!geride) goster(en, keskin);
+      if (en.accuracy <= YETER || (geride && keskin)) return bitir();
+      if (keskin && !keskinSaat) { keskinSaat = true; clearTimeout(saat); saat = setTimeout(bitir, 2000); }
+      else saat ||= setTimeout(bitir, 5000);
     };
-    const olmadi = h => { if (h.code === 1 || ++hata > 1 || en) bitir(h.code); };
-    g.getCurrentPosition(al, olmadi, {maximumAge: 60000, timeout: 6000});
-    izle = g.watchPosition(al, olmadi, {enableHighAccuracy: true, maximumAge: 0, timeout: 15000});
+    const olmadi = h => { if (h.code === 1 || ++hata > 1 || en?.accuracy <= KESKIN) bitir(h.code); };
+    g.getCurrentPosition(al, olmadi, {accuracyMode: "precise", maximumAge: 60000, timeout: 6000});
+    izle = g.watchPosition(al, olmadi, {accuracyMode: "precise", enableHighAccuracy: true, maximumAge: 60000, timeout: 15000});
   });
 }
 const uzaklik = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
@@ -108,37 +122,74 @@ const uzakYaz = (k, yaklasik) => (yaklasik ? "yaklaşık " : "") + (k < 1 ? Math
 const enYakin = (k, liste) => liste.map(o => [uzaklik(k.latitude, k.longitude, Number(o.dataset.enlem), Number(o.dataset.boylam)), o]).sort((a, b) => a[0] - b[0]).slice(0, 3);
 const konumBaglan = (liste, ciz) => {
   const b = $("#konum"), not = $("#konum-not");
+  const ilceler = el("div", {className: "konum-ilce", hidden: true});
+  not.after(ilceler);
+  let sira = 0;
+  const gizle = () => { sira++; ilceler.hidden = true; };
+  const bitti = k => {
+    gizle();
+    ciz(enYakin(k, liste), true);
+    const hata = Math.max(5, Math.round(k.accuracy / 5) * 5) + " m";
+    not.className = "ipucu"; not.textContent = `Konumunuz bulundu (hata payı yaklaşık ${hata}). Mesafe, kullandığınız yola göre değişiklik gösterebilir.`;
+  };
+  // Bazı tarayıcılar yalnız kaba konum verir: çevredeki ilçeler sorulur, seçilen ilçenin merkezi kullanılır.
+  const ilceSor = async k => {
+    const no = ++sira, veri = await iste("/api/ilceler"), l = [];
+    if (no !== sira) return; // Bu arada net konum geldi.
+    for (const [il, x] of Object.entries(veri)) for (const [ad, latitude, longitude] of x) l.push({ad: ad === "Merkez" ? il + " Merkez" : ad, latitude, longitude, km: uzaklik(k.latitude, k.longitude, latitude, longitude)});
+    ilceler.replaceChildren(...l.sort((a, c) => a.km - c.km).slice(0, 12).map(i => el("button", {type: "button", className: "dugme ikinci kucuk", textContent: i.ad, onclick: () => {
+      konumDur(); b.disabled = false; gizle();
+      ciz(enYakin(i, liste), true);
+      not.className = "ipucu"; not.textContent = `${i.ad} merkezine göre gösteriliyor. Mesafe, kullandığınız yola göre değişiklik gösterebilir.`;
+    }})));
+    ilceler.hidden = false;
+  };
+  const sorMetni = "Tarayıcınız yalnız yaklaşık konum verdi. Hangi ilçedesiniz? Listede yoksa aşağıdan ilinizi seçin.";
   b.addEventListener("click", async () => {
-    b.disabled = true; not.className = "ipucu"; not.textContent = "Konumunuz bulunuyor. Tarayıcı sorarsa izin verin.";
+    let soruldu = false;
+    gizle(); b.disabled = true; not.className = "ipucu"; not.textContent = "Konumunuz bulunuyor. Tarayıcı sorarsa izin verin.";
     try {
-      const k = await konumAl(x => { ciz(enYakin(x, liste), false); not.textContent = "Bulundu, konum netleştiriliyor."; });
-      ciz(enYakin(k, liste), true);
-      const hata = k.accuracy < 1000 ? Math.max(5, Math.round(k.accuracy / 5) * 5) + " m" : Math.round(k.accuracy / 1000) + " km";
-      not.textContent = k.accuracy > 3000 ? `Cihazınız konumu kaba verdi, ${hata} yanılabilir. Sonuç uymuyorsa ilinizi seçin.` : `Konumunuz ${hata} doğrulukla bulundu. Uzaklıklar kuş uçuşudur.`;
-    } catch (h) { not.className = "ipucu yanlis"; not.textContent = h.message; } finally { b.disabled = false; }
+      bitti(await konumAl((x, keskin) => {
+        if (keskin) { gizle(); ciz(enYakin(x, liste), false); }
+        else if (x.accuracy > KESKIN) { if (!soruldu) { soruldu = true; not.textContent = sorMetni; ilceSor(x).catch(() => { soruldu = false; not.textContent = "Tarayıcınız net konum vermedi. Aşağıdan ilinizi seçin."; }); } return; }
+        not.textContent = keskin ? "Bulundu, konum netleştiriliyor." : "Konumunuz netleştiriliyor.";
+      }, bitti));
+    } catch (h) { if (!soruldu) { not.className = "ipucu yanlis"; not.textContent = h.message; } } finally { b.disabled = false; }
   });
 };
 
 /* İstasyonlar */
 const istForm = $("#ist-form");
 if (istForm) {
-  const kalem = $$("#ist-liste li").map(li => [li, kucuk(li.dataset.il + " " + $("h3", li).textContent + " " + $("p", li).textContent)]);
+  const kalem = $$("#ist-liste li"), il = $("#i-il"), ilce = $("#i-ilce"), gruplar = $$("optgroup", ilce);
   const suz = () => {
-    const il = $("#i-il").value, a = kucuk($("#i-ara").value.trim());
-    let n = 0;
-    $("#ist-liste").classList.toggle("bekle", !il && a.length < 2);
-    for (const [li, m] of kalem) { li.hidden = (il && li.dataset.il !== il) || !m.includes(a); n += !li.hidden; }
-    $("#ist-sayi").textContent = !il && a.length < 2 ? "İl seçin veya ilçe yazın." : n ? `${n} istasyon` : "Bu aramayla istasyon bulunamadı. İlçe yerine ili seçmeyi deneyin.";
+    const [ad, yer] = ilce.value.split("|");
+    let l = kalem.filter(li => yer ? li.dataset.il === ad && li.dataset.ilce === yer : li.dataset.il === il.value), yakinlar = [];
+    if (yer && !l.length) {
+      const [latitude, longitude] = ilce.selectedOptions[0].dataset.k.split(",").map(Number);
+      yakinlar = enYakin({latitude, longitude}, kalem); l = yakinlar.map(k => k[1]);
+    }
+    $$(".uzak", $("#ist-liste")).forEach(u => u.remove());
+    kalem.forEach(li => { li.hidden = !l.includes(li); li.style.order = ""; });
+    yakinlar.forEach(([k, li], i) => { li.style.order = i; $("h3", li).after(el("p", {className: "uzak", textContent: uzakYaz(k, "yaklasik" in li.dataset)})); });
+    $("#ist-liste").classList.toggle("bekle", !l.length);
+    $("#ist-sayi").textContent = yakinlar.length ? `${yer === "Merkez" ? ad + " Merkez" : yer} ilçe sınırlarında istasyon yok. En yakın 3 istasyon:` : l.length ? `${l.length} istasyon` : "İl veya ilçe seçin.";
   };
-  istForm.addEventListener("input", suz);
+  // İl seçilince yalnız o ilin ilçeleri kalır; il boşken bütün ilçeler aranır.
+  const ilceDoldur = () => { ilce.replaceChildren(ilce.options[0], ...gruplar.filter(g => !il.value || g.label === il.value)); ilce.value = ""; };
+  il.addEventListener("change", () => { ilceDoldur(); suz(); });
+  ilce.addEventListener("change", () => {
+    if (ilce.value && !il.value) { const v = ilce.value; il.value = v.split("|")[0]; ilceDoldur(); ilce.value = v; }
+    suz();
+  });
   istForm.addEventListener("submit", e => e.preventDefault());
-  suz();
+  ilceDoldur(); suz();
   const yakin = $("#yakin"), bosGun = new Map();
-  konumBaglan(kalem.map(k => k[0]), (l, son) => {
+  konumBaglan(kalem, (l, son) => {
     yakin.hidden = false;
     yakin.replaceChildren(...l.map(([k, li]) => {
       const y = li.cloneNode(true), ilk = el("p", {className: "ilk-gun"});
-      y.hidden = false; $("h3", y).after(el("p", {className: "uzak", textContent: uzakYaz(k, "yaklasik" in li.dataset)})); $(".dugmeler", y).before(ilk);
+      y.hidden = false; y.style.order = ""; $(".uzak", y)?.remove(); $("h3", y).after(el("p", {className: "uzak", textContent: uzakYaz(k, "yaklasik" in li.dataset)})); $(".dugmeler", y).before(ilk);
       if (son) {
         const no = li.dataset.id;
         if (!bosGun.has(no)) bosGun.set(no, iste("/api/takvim?istasyon=" + no).then(t => t.gunler.find(g => g.bos)?.tarih));
@@ -174,8 +225,7 @@ if (konular.length) {
     const a = kucuk(ara.value.trim()), sec = konular.find(k => "#" + k.id === location.hash) || konular[0];
     let n = 0;
     konular.forEach((k, i) => {
-      $$(".soru", k).forEach(s => { s.hidden = !!a && !kucuk(s.textContent).includes(a); n += !s.hidden; });
-      $$(".alt-konu", k).forEach(x => { x.hidden = !$(".soru:not([hidden])", x); });
+      $$(".soru", k).forEach(s => { s.hidden = !!a && !kucuk(s.textContent).includes(a); s.open = !!a && !s.hidden; n += !s.hidden; });
       k.hidden = a ? !$(".soru:not([hidden])", k) : k !== sec;
       if (!a && k === sec) baglar[i].setAttribute("aria-current", "true"); else baglar[i].removeAttribute("aria-current");
     });

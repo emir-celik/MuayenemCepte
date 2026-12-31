@@ -91,7 +91,8 @@ if (giris) {
     if (r.asama === "bekliyor") ic.push(r.tarih <= govde.bugun ? kabulForm(r) : el("p", {className: "ipucu", textContent: "Randevu günü gelince buradan işlem yapılır."}));
     if (r.asama === "iceride") ic.push(sonucForm(r));
     if (r.islemler.length) ic.push(el("h3", {textContent: "İşlem geçmişi"}), el("ul", {className: "p-gecmis"}, ...r.islemler.map(i => el("li", {}, i.islem, el("span", {textContent: `${i.an}, ${i.kim}`})))));
-    if (["iceride", "gecti", "kaldi", "gelmedi"].includes(r.asama)) {
+    if (r.kilitli) ic.push(el("p", {className: "ipucu p-geri", textContent: "Sonuç girileli 1 gün geçti, artık değiştirilemez."}));
+    else if (["iceride", "gecti", "kaldi", "gelmedi"].includes(r.asama)) {
       const ad = r.sonuc ? "Sonucu sil ve yeniden gir" : r.asama === "gelmedi" ? "Gelmedi kaydını geri al" : "Geliş ve ücret kaydını geri al";
       const b = el("button", {type: "button", className: "dugme ikinci tehlike kucuk", textContent: ad}), k = el("div", {className: "p-geri"}, el("p", {className: "hata", role: "alert"}), b);
       let emin = false;

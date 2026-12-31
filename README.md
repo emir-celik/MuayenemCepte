@@ -79,7 +79,8 @@ uv run python -m egitim.egit
 - Ücretler: `data/ucretler.json`. **2027 tutarları resmî liste değildir**, %27,83 yeniden değerleme oranıyla hesaplandı. Resmî liste çıkınca tutarları yazıp `kesin` değerini `true` yapın.
 - Dinî bayramlar yalnız 2027 için girildi: `app/randevu.py`.
 - 220 istasyon ve 7 motosiklet istasyonu: `data/istasyonlar.json`, kontrol 31.12.2026. Konumlar TÜVTÜRK istasyon sayfalarındandır, OpenStreetMap ile karşılaştırıldı. Kırklareli Merkez ve Köseköy konumu OpenStreetMap'ten alındı; İskenderun yalnız ilçe merkezi olarak yaklaşıktır.
-- En yakın istasyon tarayıcıda hesaplanır, kuş uçuşudur; konum sunucuya gitmez. Tarayıcılar konumu yalnız HTTPS'te ve localhost'ta verir.
+- 973 ilçe ve merkez konumları: `data/ilceler.json`, OpenStreetMap'ten alındı. İstasyonun ilçesi harita sınırına göre yazıldı; Kırıkhan adresine göre düzeltildi. İstasyonu olmayan ilçede, ilçe merkezine en yakın 3 istasyon gösterilir.
+- En yakın istasyon tarayıcıda hesaplanır, kuş uçuşudur; konum sunucuya gitmez. Tarayıcı yalnız kaba konum verirse (1 km'den kötü, örneğin Opera) çevredeki 12 ilçe sorulur ve seçilen ilçenin merkezi kullanılır. Tarayıcılar konumu yalnız HTTPS'te ve localhost'ta verir.
 - "Yaklaşık süre" değerleri basın ve sigorta sitelerinden derlendi, resmî değildir.
 
 ## Yayına almadan önce
@@ -99,7 +100,7 @@ uv run --no-project --with pillow --with numpy python gorsel/kenar.py static/gor
 
 ## Lisans ve atıf
 
-- İki istasyonun konumu: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL.
+- İlçe adları ve merkezleri, iki istasyonun konumu: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL.
 - Konu dışı cümleler: [Amazon MASSIVE](https://github.com/alexa/massive) ve [turkish-ev-charging-intents](https://huggingface.co/datasets/FoodSecuriry/turkish-ev-charging-intents), CC BY 4.0. Örnek seçildi, etiketler değiştirildi.
 - Temel model: [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased), MIT.
 - Muayeneyle ilgisiz araç soruları: [WebFAQ](https://huggingface.co/datasets/PaDaS-Lab/webfaq), Türkçe bölüm, CC BY 4.0. Süzüldü, örnek seçildi ve "konu dışı" diye etiketlendi (`egitim/arac_disi_hazirla.py`).

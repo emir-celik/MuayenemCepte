@@ -27,7 +27,7 @@ KAYNAK = {
     "yonetmelik": ("Araç Muayene Yönetmeliği", "https://www.resmigazete.gov.tr/eskiler/2021/01/20210106-5.htm"),
     "kanun": ("Karayolları Trafik Kanunu", "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.2918.htm"),
     "motosiklet": ("TÜVTÜRK motosiklet istasyonları", "https://www.tuvturk.com.tr/istasyonlar/motosiklet-muayene-istasyonlari"),
-    "harita": ("OpenStreetMap katkıcıları (ODbL), bazı istasyon konumları", "https://www.openstreetmap.org/copyright"),
+    "harita": ("OpenStreetMap katkıcıları (ODbL), ilçe merkezleri ve bazı istasyon konumları", "https://www.openstreetmap.org/copyright"),
     "istasyon": ("TÜVTÜRK istasyonlar", "https://www.tuvturk.com.tr/istasyonlar/arac-muayene-istasyonlari"),
 }
 
@@ -60,6 +60,8 @@ ARACLAR = {a.kod: a for a in (
 _ist = json.loads((VERI / "istasyonlar.json").read_text(encoding="utf-8"))
 ILLER: list[str] = sorted(_ist["iller"], key=ascii_yap)
 ISTASYONLAR = {i["id"]: i for i in _ist["istasyonlar"]}
+# İl: [ilçe adı, merkezin enlemi, boylamı]. Büyükşehir olmayan illerin merkez ilçesi "Merkez" adını taşır.
+ILCELER: dict[str, list] = json.loads((VERI / "ilceler.json").read_text(encoding="utf-8"))["ilceler"]
 MOTOSIKLET: list[dict] = _ist["motosiklet"]
 UCRETLER = {int(y): u for y, u in json.loads((VERI / "ucretler.json").read_text(encoding="utf-8"))["yillar"].items()}
 
